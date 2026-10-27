@@ -284,3 +284,14 @@ def test_bounded_failure_retains_provider_classification(tmp_path: Path) -> None
     events = json.loads(rows[0].fallback_events_json or "[]")
     assert events[0]["error_class"] == "rate_limit"
     assert attempts(engine)[0]["state"] == "SETTLED"
+
+
+def test_reported_breach_takes_precedence_over_other_invalid_response_fields(tmp_path: Path) -> None:
+    adapter = OfflineAdapter(replace(response(model="unexpected", charge=21_000_000),
+                                     completion_tokens=100_000))
+    engine = engine_at(tmp_path, adapter)
+    assert not engine.complete(MESSAGES, "code").success
+    row = attempts(engine)[0]
+    assert row["state"] == "BREACH" and row["actual_cost_nanos"] == 21_000_000
+    assert not engine.complete(MESSAGES, "code").success
+    assert len(adapter.calls) == 1

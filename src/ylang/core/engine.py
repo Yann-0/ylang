@@ -294,6 +294,14 @@ class Engine:
             token = ledger.begin_dispatch(reservation)
             try:
                 response = adapter.execute(prepared)
+                if (type(response.charge_nanos) is int
+                        and prepared.quote.max_cost_nanos < response.charge_nanos <= 2**63 - 1):
+                    raise BoundedFailure(
+                        "adapter charge exceeded certified bound",
+                        charge_nanos=response.charge_nanos,
+                        evidence={"source": "synthetic-adapter", "billability": "reported breach",
+                                  "reported_charge_nanos": response.charge_nanos},
+                    )
                 response.validate(prepared)
             except BaseException as exc:
                 known = isinstance(exc, BoundedFailure)
