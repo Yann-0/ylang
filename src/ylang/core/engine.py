@@ -80,6 +80,7 @@ class _BudgetAttemptError(Exception):
                  charge_nanos: int, retry_allowed: bool) -> None:
         """Preserve the failed attempt even when fallback later succeeds."""
         super().__init__(str(cause))
+        self.cause = cause
         self.reservation = reservation
         self.charge_nanos = charge_nanos
         self.retry_allowed = retry_allowed
@@ -353,7 +354,8 @@ class Engine:
             prompt_tokens=prompt_tokens, completion_tokens=completion_tokens, cost=cost,
             improver_fired=False, improver_accepted=False, improver_input_sample=None,
             latency_ms=latency, success=error is None, error=str(error) if error else None,
-            last_exc=error, tool_calls=[], attempt_chain=[prepared.quote.model],
+            last_exc=_provider_error(error) if error else None,
+            tool_calls=[], attempt_chain=[prepared.quote.model],
             explicit_model=prepared.quote.model, fallback_events=[],
             capture_level=self._effective_capture_level(), trace_id=trace_id,
             parent_trace_id=None, mcp_tool=None, selected_route="bounded-synthetic",
@@ -449,7 +451,7 @@ class Engine:
                 attempt_index = index
                 break
             except Exception as exc:
-                last_exc = exc
+                last_exc = _provider_error(exc)
                 error = str(exc)
                 attempt_index = index
                 if isinstance(exc, _BudgetAttemptError):
@@ -462,7 +464,7 @@ class Engine:
                 if index + 1 >= len(attempt_chain) or not retry_allowed:
                     break
                 next_model = attempt_chain[index + 1]
-                error_class = classify_error(exc, success=False) or "error"
+                error_class = classify_error(last_exc, success=False) or "error"
                 fallback_events.append(
                     {
                         "from": candidate,
@@ -470,13 +472,13 @@ class Engine:
                         "error_class": error_class,
                     }
                 )
-                if _is_retryable_llm_error(exc):
+                if _is_retryable_llm_error(last_exc):
                     self._router.cooldown.mark_failed(candidate)
                 logger.warning(
                     "LLM fallback: %s -> %s (%s)",
                     candidate,
                     next_model,
-                    redact_secrets(_error_reason(exc)),
+                    redact_secrets(_error_reason(last_exc)),
                 )
 
         latency_ms = int((time.perf_counter() - started) * 1000)
@@ -871,6 +873,15 @@ class Engine:
             self._telemetry.emit(attributes)
         except Exception:
             logger.warning("telemetry export failed", exc_info=True)
+
+
+def _provider_error(exc: BaseException) -> BaseException:
+    """Keep financial wrappers from obscuring the original provider error evidence."""
+    if isinstance(exc, _BudgetAttemptError):
+        exc = exc.cause
+    if isinstance(exc, BoundedFailure) and exc.__cause__ is not None:
+        return exc.__cause__
+    return exc
 
 
 def _litellm_error_type(name: str) -> type[BaseException] | None:
