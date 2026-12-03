@@ -255,6 +255,13 @@ def test_malformed_source_does_not_corrupt_library(tmp_path: Path) -> None:
         library.close()
 
 
+def test_skill_file_cap_fits_copilot_playbook() -> None:
+    from ylang.importer.policy import MAX_FILE_BYTES
+
+    # Live awesome-copilot skills/quality-playbook/SKILL.md (2026-12-03).
+    assert MAX_FILE_BYTES >= 294_426
+
+
 def test_prompts_chat_scheduled_csv_cap_above_live_catalog() -> None:
     from ylang.importer.policy import MAX_RESPONSE_BYTES, MAX_SCHEDULED_CSV_BYTES
 

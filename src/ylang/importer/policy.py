@@ -20,7 +20,9 @@ MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_SCHEDULED_CSV_BYTES = 16 * 1024 * 1024
 """Body cap for allowlisted ``prompts-chat`` scheduled CSV refresh (~11 MiB live)."""
 
-MAX_FILE_BYTES = 256 * 1024
+MAX_FILE_BYTES = 1024 * 1024
+"""Per-file cap for allowlisted GitHub skill and prompt bodies (playbooks exceed 256 KiB)."""
+
 MAX_TREE_BYTES = 5 * 1024 * 1024
 MAX_INGEST_ITEMS = 200_000
 REFRESH_LEASE_TTL_SEC = 600

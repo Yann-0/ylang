@@ -1,4 +1,4 @@
-#!/srv/ylang/app/.venv/bin/python3
+#!/srv/ylang/.venv/bin/python3
 """Cursor ``beforeSubmitPrompt`` hook: call Ylang ``improve_prompt`` on user messages.
 
 Reads ``YLANG_MCP_URL`` / ``YLANG_AUTH_TOKEN`` (from ``sessionStart`` hook env or

@@ -144,9 +144,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/development.md](docs/developmen
 
 ## Status
 
-**v0.7.0** — prompt intelligence (allowlisted sources, candidate quarantine,
-explicit promotion), plus v0.6 explainable semantic routing, optional OTLP,
-and Portal docs.
+**v0.8.0** — operator skills and awesome-copilot skill ingest, with
+quarantine-only public catalogs and skill-aware retrieval. Includes the
+v0.7 prompt-intelligence pipeline and the unreleased budget, evaluation,
+and on-prem CI work since v0.6.
 
 ### Shipped
 

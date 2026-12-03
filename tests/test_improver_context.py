@@ -268,3 +268,51 @@ def test_build_user_message_without_context_unchanged() -> None:
     assert "Tool context: edit_file" in message
     assert "Cursor mode: agent" in message
     assert "Text:\nfix bug" in message
+
+
+def test_linked_skill_survives_oversized_learned_template(
+    backends, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("YLANG_IMPROVER_TIMEOUT_SEC", "18")
+    backends.library.save(
+        "huge-learned",
+        name="Huge learned",
+        body="LEARNED " * 800,
+        params=[],
+        source="learned",
+        _internal_learned=True,
+    )
+    backends.library.save(
+        "copilot-review",
+        name="Review",
+        body="Review the diff before editing.",
+        params=[],
+        source="user",
+        tags=["review"],
+    )
+    backends.library._connection.execute(
+        """
+        INSERT INTO template_provenance (
+            template_id, version, item_id, source_id, content_hash, promoted_at
+        ) VALUES (?, 1, ?, ?, ?, ?)
+        """,
+        (
+            "copilot-review",
+            "item",
+            "github-awesome-copilot",
+            "abc",
+            "2026-12-03T00:00:00+00:00",
+        ),
+    )
+    backends.library._connection.commit()
+    context = build_improve_context(
+        "Review this pull request for bugs",
+        "agent",
+        None,
+        backends.library,
+        backends.memory,
+        store=backends.store,
+    )
+    assert context.reference_prompts_block is not None
+    assert "copilot-review" in context.reference_prompts_block
+    assert "huge-learned" not in context.reference_prompts_block

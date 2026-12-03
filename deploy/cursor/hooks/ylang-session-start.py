@@ -1,4 +1,4 @@
-#!/srv/ylang/app/.venv/bin/python3
+#!/srv/ylang/.venv/bin/python3
 """Cursor ``sessionStart`` hook: export Ylang MCP URL and auth for other hooks.
 
 Prints JSON with ``env.YLANG_MCP_URL``, ``YLANG_AUTH_TOKEN``, a default

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-03
+
 ### Added
 
 - **Operator local skills** — `operator-local-skills` source (`local-skills` adapter) reads on-disk `SKILL.md` / `*.prompt.md`; `auto_apply_updates` writes new immutable versions only for already-linked operator-owned items (public sources cannot enable auto-apply)
@@ -14,10 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Skill-aware retrieval** — improver reference selection uses `templates_fts` plus accept-rate, boosts provenance-linked skills, caps linked-skill injection at two, excludes archived templates
 - **Prompt drift CLI** — `ylang prompts drift` and `ylang prompts sources configure` for local path and auto-apply policy
 - **prompts.chat CSV cap** — scheduled refresh allows 16 MiB for allowlisted `prompts-chat` CSV (~11 MiB live); generic manual URL fetch remains 8 MiB
+- **Skill file cap** — allowlisted GitHub skill/prompt files may be up to 1 MiB (awesome-copilot playbooks exceed 256 KiB)
 - **External client docs** — Claude Code, Codex CLI, and Grok CLI/bot MCP HTTP wiring (`docs/external-clients.md`); LAN-first guidance and gateway caveats.
 
 ### Fixed
 
+- **Linked skills in fast-path context** — provenance-linked skills are assembled before learned templates, and a single oversized template no longer consumes the whole reference budget.
 - **systemd temp under ProtectSystem=strict** — unit enables `PrivateTmp=true`; `setup-data-dir.sh` creates `data/tmp` (`2770`) for optional `TMPDIR` when LiteLLM needs a writable temp dir.
 - **Evaluation execution safety** — refuse paid evaluation before dispatch until enforceable cost bounds and shared reservations exist; reject nonfinite budgets and prevent a simulated flag from dispatching another completer.
 - **Evaluation evidence** — retain per-arm actual model/trace identities and explicit success, preserve partial aborted runs and zero metrics, and mark simulated/model-mismatched comparisons as unqualified.
@@ -206,7 +210,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   activity; aggregates via `recall_usage` / `usage_summary` and the `GET /usage`
   Chart.js dashboard
 
-[Unreleased]: https://github.com/Yann-0/ylang/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Yann-0/ylang/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Yann-0/ylang/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Yann-0/ylang/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Yann-0/ylang/releases/tag/v0.6.0
 [0.1.0]: https://github.com/Yann-0/ylang/releases/tag/v0.1.0

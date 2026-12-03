@@ -17,7 +17,11 @@ from ylang.improver.mode_optimizer import (
 )
 from ylang.improver.registry import resolve_cursor_mode
 from ylang.library.effectiveness import build_effectiveness_scores
-from ylang.library.retrieval import select_learned_templates, select_reference_prompts
+from ylang.library.retrieval import (
+    _provenance_linked_template_ids,
+    select_learned_templates,
+    select_reference_prompts,
+)
 from ylang.library.store import Library
 from ylang.library.types import TemplateSummary
 from ylang.usage.store import UsageStore
@@ -242,7 +246,10 @@ def _build_reference_prompts_block(
     )
     seen: set[str] = set()
     ordered: list[TemplateSummary] = []
-    for summary in learned + summaries:
+    linked_ids = _provenance_linked_template_ids(library._connection)
+    linked = [summary for summary in summaries if summary.template_id in linked_ids]
+    others = [summary for summary in summaries if summary.template_id not in linked_ids]
+    for summary in linked + learned + others:
         if summary.template_id in seen:
             continue
         seen.add(summary.template_id)
@@ -262,11 +269,8 @@ def _build_reference_prompts_block(
             f"tags: {', '.join(summary.tags) or 'none'}\n"
             f"{template.body}"
         )
-        if (
-            used + len(section) + 2 > mode_config.reference_prompt_char_limit
-            and sections
-        ):
-            break
+        if used + len(section) + 2 > mode_config.reference_prompt_char_limit:
+            continue
         sections.append(section)
         used += len(section) + 2
     if not sections:
