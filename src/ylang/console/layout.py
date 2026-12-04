@@ -155,6 +155,7 @@ _NAV_GATED = (
 )
 _NAV_SYSTEM = (
     ("settings", "/console/settings", "Parameters"),
+    ("help", "/console/help", "Help"),
 )
 _NAV_ADVANCED_ALWAYS = (
     ("data", "/console/data", "Data"),

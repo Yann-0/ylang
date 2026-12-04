@@ -58,6 +58,7 @@ retirement and local scheduler activation require separate approval. See
 | Guide | Description |
 |-------|-------------|
 | [docs/README.md](docs/README.md) | Documentation index |
+| [Features](docs/features.md) | Every face, tool, catalog, client plugin, and operator command |
 | [Installation](docs/installation.md) | Setup on Linux, macOS, Windows |
 | [Configuration](docs/configuration.md) | Environment variables, env-file discovery, runtime vs restart, OTLP |
 | [Models](docs/models.md) | Semantic routes, tested defaults, Cursor aliases, `resolution_reason` |

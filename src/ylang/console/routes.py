@@ -18,6 +18,7 @@ from ylang.console.route_modules.settings_control import register_settings_contr
 from ylang.console.route_modules.static_auth import register_static_auth_routes
 from ylang.console.route_modules.templates import register_templates_routes
 from ylang.console.route_modules.prompts import register_prompt_intelligence_routes
+from ylang.console.route_modules.help_page import register_help_routes
 from ylang.core.engine import Engine
 from ylang.core.runtime_settings import RuntimeSettingsStore
 from ylang.mcp.deps import YlangDeps
@@ -55,4 +56,5 @@ def register_console_routes(
     register_proposals_routes(ctx)
     register_feedback_data_routes(ctx)
     register_ops_misc_routes(ctx)
+    register_help_routes(ctx)
     register_api_routes(ctx)

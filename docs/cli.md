@@ -4,8 +4,11 @@ With no subcommand, `python -m ylang` / `ylang` starts the MCP server (stdio or 
 
 ```bash
 ylang                     # MCP server
-ylang <subcommand> …      # ops / analytics
+ylang help                # full feature catalog (same text as ylang --help)
+ylang <subcommand> -h     # help for one command
 ```
+
+The catalog lists MCP tools, gateway, console pages, prompt sources, model and budget gates, and the Cursor, Claude, Codex, and Grok packages. The browser copy is `http://127.0.0.1:8787/console/help`. The long form is [features.md](features.md).
 
 ## `ylang init`
 

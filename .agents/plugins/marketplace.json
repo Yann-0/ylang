@@ -1,0 +1,17 @@
+{
+  "name": "ylang",
+  "plugins": [
+    {
+      "name": "ylang",
+      "source": {
+        "source": "local",
+        "path": "./deploy/codex-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

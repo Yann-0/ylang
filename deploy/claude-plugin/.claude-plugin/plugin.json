@@ -1,0 +1,5 @@
+{
+  "name": "ylang",
+  "description": "Ylang MCP tools for prompt improvement, templates, facts, and usage analytics on a local HTTP server.",
+  "version": "0.8.0"
+}

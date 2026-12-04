@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ylang",
+  "version": "0.8.0",
+  "description": "Ylang MCP tools for prompt improvement, templates, facts, and usage analytics on a local HTTP server.",
+  "author": {
+    "name": "Yann",
+    "url": "https://github.com/Yann-0/ylang"
+  }
+}

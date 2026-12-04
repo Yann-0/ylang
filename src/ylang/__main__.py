@@ -9,11 +9,15 @@ from __future__ import annotations
 import argparse
 import sys
 
+from ylang.help_catalog import render_cli_help
 from ylang.mcp.server import run_server
 
 
 def main() -> None:
     """Dispatch CLI subcommands or the MCP server."""
+    if len(sys.argv) > 1 and sys.argv[1] in {"-h", "--help", "help"}:
+        print(render_cli_help())
+        return
     if len(sys.argv) > 1:
         command = sys.argv[1]
         if command == "usage":

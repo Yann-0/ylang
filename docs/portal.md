@@ -5,7 +5,8 @@ local or LAN HTTP deployment. It is the operator control plane: health,
 routing, templates, facts, parameters, proposals, privacy, and ops.
 
 Open it in a normal browser. After login you do **not** need a Bearer header
-extension.
+extension. **Help** (`/console/help`) lists every feature; the same text is
+`ylang help` and [features.md](features.md).
 
 Published screenshots below were captured from a live instance on this host
 (`scripts/capture-console-screenshots.py`). PNGs live in
