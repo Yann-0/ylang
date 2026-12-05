@@ -64,6 +64,7 @@ nav:
   - Home: README.md
   - Features: features.md
   - Branch ledger: branches.md
+  - Agent review (2026-12-05): reviews/2026-12-05-agent-review.md
   - Installation: installation.md
   - Configuration: configuration.md
   - Portal: portal.md

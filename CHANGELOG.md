@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Host client install** — `deploy/install-local-clients.sh` symlinks the three plugins into the user home and writes MCP config without printing the token.
 - **Feature catalog** — `docs/features.md`, `ylang help`, and the console page `/console/help` list every face, tool, catalog, client plugin, and operator command.
 - **Review retrieval** — the first content word that matches a template name outranks a later word such as "tests", so a review request selects `copilot-review` ahead of `copilot-test`.
-- **Branch ledger** — `docs/branches.md` records every GitHub branch as already contained in `main`, and the four local Codex drafts whose patches already shipped under later commits.
+- **Agent review fixes** — login `next` stays on this host; `OPENAI_API_KEY` is an HTTP bearer only when `YLANG_TRUST_OPENAI_KEY_AS_BEARER` is set; operator-local skills are marked eligible after a successful refresh; Help lists the console pages; gated empty states say Parameters.
 
 ## [0.8.0] - 2026-12-03
 

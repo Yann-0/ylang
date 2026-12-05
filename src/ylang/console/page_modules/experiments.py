@@ -49,7 +49,7 @@ def render_experiments_page(
                 "Enable the flag to route traffic across variants you create here."
             ),
             primary_href="/console/settings",
-            primary_label="Enable in Settings",
+            primary_label="Open Parameters",
         )
     elif not variants:
         empty_banner = render_empty_state(

@@ -81,11 +81,11 @@ Guide: [external clients](external-clients.md).
 
 | Page | Path |
 |------|------|
-| Today, Quality, Routing, Control | `/console/today`, `/quality`, `/routing`, `/control` |
-| Overview, Usage, Improver | `/console`, `/usage`, `/improver` |
-| Templates, Candidates, Sources | `/console/templates`, `/candidates`, `/sources` |
-| Facts, Patterns, Proposals | `/console/facts`, `/patterns`, `/proposals` |
-| Privacy, Parameters, Data, Advisor, Ops | `/console/privacy`, `/settings`, `/data`, `/advisor`, `/ops` |
+| Today, Quality, Routing, Control | `/console/today`, `/console/quality`, `/console/routing`, `/console/control` |
+| Overview, Usage, Improver | `/console`, `/console/usage`, `/console/improver` |
+| Templates, Candidates, Sources | `/console/templates`, `/console/candidates`, `/console/sources` |
+| Facts, Patterns, Proposals | `/console/facts`, `/console/patterns`, `/console/proposals` |
+| Privacy, Parameters, Data, Advisor, Ops | `/console/privacy`, `/console/settings`, `/console/data`, `/console/advisor`, `/console/ops` |
 | Help | `/console/help` |
 
 Experiments and Feedback appear in the nav only when their flags are on. Setup stays in the primary nav until the first-run checklist is complete.

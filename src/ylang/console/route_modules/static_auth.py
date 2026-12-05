@@ -24,6 +24,20 @@ from ylang.console.route_helpers import (
 from ylang.mcp.auth import SESSION_COOKIE, session_cookie_kwargs
 
 
+def safe_console_next(raw: str | None) -> str:
+    """Allow only a same-origin console path after login."""
+    path = (raw or "").strip() or "/console"
+    if (
+        not path.startswith("/")
+        or path.startswith("//")
+        or "\\" in path
+        or "://" in path
+        or any(char in path for char in "\r\n\t")
+    ):
+        return "/console"
+    return path
+
+
 def register_static_auth_routes(ctx: ConsoleContext) -> None:
     """Register static_auth console routes."""
     @ctx.server.custom_route("/console/static/{path:path}", methods=["GET"])
@@ -44,12 +58,12 @@ def register_static_auth_routes(ctx: ConsoleContext) -> None:
 
     @ctx.server.custom_route("/console/login", methods=["GET", "POST"])
     async def console_login(request: Request) -> Response:
-        next_path = request.query_params.get("next", "/console")
+        next_path = safe_console_next(request.query_params.get("next"))
         if request.method == "GET":
             return HTMLResponse(render_login_page(next_path=next_path))
         form = await request.form()
         token = str(form.get("token", "")).strip()
-        next_path = str(form.get("next", "/console")).strip() or "/console"
+        next_path = safe_console_next(str(form.get("next", "")))
         if not _token_ok(token, ctx.settings):
             return HTMLResponse(
                 render_login_page(next_path=next_path, error="Invalid token."),

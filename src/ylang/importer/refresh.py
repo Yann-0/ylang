@@ -426,6 +426,7 @@ def _refresh_source_locked(
             applied = auto_apply_linked_updates(store, library, source)
             summary = replace(summary, auto_applied=applied)
             store.mark_success(source_id, revision=rev, etag=source.last_etag)
+            store.set_compatibility(source_id, "eligible", None)
             store.record_run(summary)
             return summary
         if source.adapter not in _ADAPTERS:

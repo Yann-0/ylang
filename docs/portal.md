@@ -362,9 +362,11 @@ Promoted public candidates show an **Upstream provenance** panel (source, revisi
 
 Allowlisted catalogs only (license, compatibility, enabled, last refresh,
 revision, error). Enable/disable and refresh from this page. Scheduled refresh
-stays off until you enable a source. Incompatible sources (for example
-`github-awesome-copilot` as of 2026-09-13) cannot be enabled: Ylang will not
-convert agents/skills into ordinary prompts. This is not a marketplace.
+stays off until you enable a source. `github-awesome-copilot` imports
+`skills/**/SKILL.md` into quarantine when a refresh marks it eligible; it does
+not grant tools. A source that is still incompatible cannot be enabled. This
+is not a marketplace. Operator-local skills become eligible after a successful
+refresh of a real directory.
 
 ## Candidates
 

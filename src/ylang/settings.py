@@ -225,6 +225,11 @@ class Settings(BaseModel):
     )
     hard_budget_policy_id: Literal["default"] = "default"
     bounded_providers_enabled: bool = Field(default=False, strict=True)
+    trust_openai_key_as_bearer: bool = Field(
+        default=False,
+        strict=True,
+        description="When true, OPENAI_API_KEY is also accepted as the Ylang HTTP bearer.",
+    )
     hard_budget_max_output_tokens: int = Field(default=512, strict=True, ge=1)
     capture_level: CaptureLevel = Field(
         default=DEFAULT_CAPTURE_LEVEL,
@@ -291,6 +296,11 @@ class Settings(BaseModel):
             if normalized not in {"1", "0", "true", "false", "yes", "no", "on", "off"}:
                 raise ValueError("YLANG_BOUNDED_PROVIDERS_ENABLED must be an explicit boolean")
             kwargs["bounded_providers_enabled"] = normalized in {"1", "true", "yes", "on"}
+        if raw_openai_bearer := os.environ.get("YLANG_TRUST_OPENAI_KEY_AS_BEARER"):
+            normalized = raw_openai_bearer.strip().lower()
+            if normalized not in {"1", "0", "true", "false", "yes", "no", "on", "off"}:
+                raise ValueError("YLANG_TRUST_OPENAI_KEY_AS_BEARER must be an explicit boolean")
+            kwargs["trust_openai_key_as_bearer"] = normalized in {"1", "true", "yes", "on"}
         if raw_policy := os.environ.get("YLANG_HARD_BUDGET_POLICY_ID"):
             kwargs["hard_budget_policy_id"] = raw_policy
         if raw_output_limit := os.environ.get("YLANG_HARD_BUDGET_MAX_OUTPUT_TOKENS"):

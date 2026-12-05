@@ -56,7 +56,10 @@ FEATURE_CATALOG: tuple[HelpSection, ...] = (
         (
             HelpItem("MCP", "stdio, or HTTP POST /mcp with bearer auth."),
             HelpItem("Gateway", "POST /v1/chat/completions, GET /v1/models, GET /health. Virtual models: route-code, route-search, route-reason, route-other."),
-            HelpItem("Console", "http://127.0.0.1:8787/console — Today, Quality, Routing, Control, templates, candidates, sources, facts, parameters, ops."),
+            HelpItem(
+                "Console",
+                "http://127.0.0.1:8787/console — Today, Quality, Routing, Control (Operator Hub), Overview, Usage, Improver, Templates, Candidates, Sources, Facts, Patterns, Proposals, Privacy, Parameters, Data, Advisor, Ops, Help. Experiments and Feedback appear when their flags are on.",
+            ),
             HelpItem("CLI", "ylang help, usage, patterns, prompts, backup, export, import, doctor, purge-traces, init."),
         ),
     ),

@@ -133,6 +133,9 @@ def test_operator_new_file_stays_candidate_until_promote(tmp_path: Path) -> None
         store.set_local_path("operator-local-skills", str(root))
         summary = refresh_source(store, library, "operator-local-skills")
         assert summary.status == "success"
+        source = store.get_source("operator-local-skills")
+        assert source is not None
+        assert source.compatibility_status == "eligible"
         item = store.get_item("operator-local-skills:alpha/SKILL.md")
         assert item is not None
         assert item.candidate_state == "candidate_new"

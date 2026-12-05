@@ -143,7 +143,7 @@ def render_feedback_page(
                 "edit an improved prompt before submit."
             ),
             primary_href="/console/settings",
-            primary_label="Enable in Settings",
+            primary_label="Open Parameters",
         )
     elif not events:
         empty_banner = render_empty_state(
@@ -386,7 +386,7 @@ def render_setup_page(*, checks: list[tuple[str, bool, str]]) -> str:
     <li>Configure provider API keys in your environment.</li>
     <li>Point Cursor MCP to <code>http://127.0.0.1:8787/mcp</code> with Bearer auth.</li>
     <li>Enable hooks via <code>ylang init</code> or copy from <code>deploy/cursor</code>.</li>
-    <li>Tune hot-reload settings under Settings.</li>
+    <li>Tune hot-reload settings under Parameters.</li>
   <li>View <a href="/console/health">provider health and hook logs</a>.</li>
   </ol>
 </div>
