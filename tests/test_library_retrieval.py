@@ -305,6 +305,35 @@ def test_select_reference_prompts_boosts_preferred_ids(library) -> None:
     assert results[0].template_id == "fashion-portrait"
 
 
+def test_lead_word_outranks_a_later_test_mention(library) -> None:
+    library.save(
+        "copilot-test",
+        name="Pytest coverage",
+        body="tests " * 80,
+        params=[],
+        source="user",
+        visibility="public",
+        tags=["test"],
+    )
+    library.save(
+        "copilot-review",
+        name="Review and refactor",
+        body="Read the diff before editing.",
+        params=[],
+        source="user",
+        visibility="public",
+        tags=["review"],
+    )
+    results = select_reference_prompts(
+        library,
+        "Review this pull request for bugs and missing tests",
+        "agent",
+        limit=2,
+    )
+    assert results
+    assert results[0].template_id == "copilot-review"
+
+
 def test_library_list_cache_invalidates_on_save(library) -> None:
     library.save(
         "cache-test",

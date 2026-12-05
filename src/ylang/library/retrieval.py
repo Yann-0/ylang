@@ -16,15 +16,40 @@ from ylang.usage.store import UsageStore
 
 _WORD_RE = re.compile(r"\w+")
 _LINKED_SKILL_BOOST = 4
+_LEAD_NAME_BOOST = 8
 _MAX_LINKED_SKILL_INJECTIONS = 2
+_LEAD_STOPWORDS = frozenset(
+    {
+        "add",
+        "and",
+        "for",
+        "from",
+        "into",
+        "make",
+        "the",
+        "this",
+        "that",
+        "with",
+        "write",
+        "your",
+    }
+)
 
 
 def _keywords(text: str) -> set[str]:
-    return {
-        match.group(0).lower()
-        for match in _WORD_RE.finditer(text)
-        if len(match.group(0)) > 2
-    }
+    return set(_ordered_keywords(text))
+
+
+def _ordered_keywords(text: str) -> list[str]:
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for match in _WORD_RE.finditer(text):
+        word = match.group(0).lower()
+        if len(word) <= 2 or word in seen:
+            continue
+        seen.add(word)
+        ordered.append(word)
+    return ordered
 
 
 def _template_keywords(summary: TemplateSummary) -> set[str]:
@@ -74,6 +99,24 @@ def _fts_rank_map(
     return {template_id: max(0.0, -rank) for template_id, rank in hits}
 
 
+def _name_keywords(summary: TemplateSummary) -> set[str]:
+    """Keywords from the template id and title, not the body."""
+    keywords: set[str] = set()
+    for part in (summary.template_id, summary.name):
+        keywords.update(_keywords(part.replace("-", " ")))
+    return keywords
+
+
+def _lead_name_hit(text: str, summary: TemplateSummary) -> bool:
+    """True when the earliest content word matches the template name or id."""
+    names = _name_keywords(summary)
+    for word in _ordered_keywords(text):
+        if word in _LEAD_STOPWORDS:
+            continue
+        return word in names
+    return False
+
+
 def _score_template(
     summary: TemplateSummary,
     text: str,
@@ -101,6 +144,8 @@ def _score_template(
     text_keywords = _keywords(text)
     overlap = text_keywords & _template_keywords(summary)
     score += 2 * len(overlap)
+    if _lead_name_hit(text, summary):
+        score += _LEAD_NAME_BOOST
     if fts_rank > 0:
         score += int(min(6.0, fts_rank * 2.0))
     blended = blend_retrieval_score(

@@ -162,7 +162,7 @@ constructed (env baseline at process start) tag traces
 | `YLANG_EXPERIMENTS` | *(unset)* | env / runtime | [Improver analytics](#improver-analytics-and-optimization) |
 | `YLANG_HOOK_DISABLED` | *(unset)* | hook process | [Cursor hook overrides](#cursor-hook-overrides) |
 | `YLANG_HOOK_MODEL` | `auto` | hook process | [Cursor hook overrides](#cursor-hook-overrides) |
-| `YLANG_HOOK_TIMEOUT_SEC` | `15` | hook process | [Cursor hook overrides](#cursor-hook-overrides) |
+| `YLANG_HOOK_TIMEOUT_SEC` | `45` | hook process | [Cursor hook overrides](#cursor-hook-overrides) |
 | `YLANG_MCP_URL` | from `~/.cursor/mcp.json` | hook process | [Cursor hook overrides](#cursor-hook-overrides) |
 | `OLLAMA_API_BASE` / `OLLAMA_HOST` | `http://localhost:11434` | LiteLLM (not Settings) | [Local Ollama fallback](#local-ollama-fallback) |
 

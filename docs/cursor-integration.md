@@ -182,7 +182,7 @@ Put **`ylang-off`** (or **`/ylang-off`**) anywhere in your Cursor chat message t
 |----------|--------|
 | `YLANG_HOOK_DISABLED=1` | Skip improvement entirely |
 | `YLANG_HOOK_MODEL` | Model for `improve_prompt` (default `auto` → `YLANG_MODELS_IMPROVE`) |
-| `YLANG_HOOK_TIMEOUT_SEC` | MCP call timeout in seconds (default `15`); on timeout the hook fail-opens |
+| `YLANG_HOOK_TIMEOUT_SEC` | MCP call timeout in seconds (default `45`); on timeout the hook fail-opens |
 | `YLANG_IMPROVER_TIMEOUT_SEC` | Server-side improver LLM budget in seconds (default `12`; `0` disables) |
 | `YLANG_MCP_URL` | Override MCP URL (default from `~/.cursor/mcp.json`) |
 | `YLANG_AUTH_TOKEN` | Bearer token for HTTP MCP |

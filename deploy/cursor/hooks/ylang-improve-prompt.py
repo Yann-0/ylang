@@ -7,7 +7,7 @@ and reference-only ``@file`` lines. An inline ``ylang-off`` / ``/ylang-off``
 instruction anywhere in the prompt bypasses improvement and is stripped from the
 submitted text. Fail-open: errors and timeouts log to
 ``~/.cursor/hooks/ylang-improve-prompt.log`` and return ``continue: true``.
-MCP calls honor ``YLANG_HOOK_TIMEOUT_SEC`` (default 15s).
+MCP calls honor ``YLANG_HOOK_TIMEOUT_SEC`` (default 45s, above the local improver budget).
 
 Writes the latest result to ``.cursor/ylang-improved-prompt.md`` in the workspace.
 Passes ``session_id`` / ``workspace`` / ``parent_trace_id`` into MCP ``improve_prompt``
@@ -52,11 +52,11 @@ _USER_QUERY_RE = re.compile(r"<user_query>\s*(.*?)\s*</user_query>", re.DOTALL)
 _TIMESTAMP_RE = re.compile(r"<timestamp>.*?</timestamp>\s*", re.DOTALL)
 # Match ylang-off / /ylang-off as a token (not inside longer identifiers).
 _YLANG_OFF_RE = re.compile(r"(?<![\w-])/?ylang-off(?![\w-])", re.IGNORECASE)
-_DEFAULT_HOOK_TIMEOUT_SEC = 15.0
+_DEFAULT_HOOK_TIMEOUT_SEC = 45.0
 
 
 def _hook_timeout_sec() -> float:
-    """Return MCP call timeout in seconds (``YLANG_HOOK_TIMEOUT_SEC``, default 15)."""
+    """Return MCP call timeout in seconds (``YLANG_HOOK_TIMEOUT_SEC``, default 45)."""
     raw = os.environ.get("YLANG_HOOK_TIMEOUT_SEC", "").strip()
     if not raw:
         return _DEFAULT_HOOK_TIMEOUT_SEC

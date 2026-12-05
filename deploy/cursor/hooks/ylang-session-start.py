@@ -92,6 +92,7 @@ def main() -> None:
             "YLANG_MCP_URL": mcp_url,
             "YLANG_AUTH_TOKEN": auth_token,
             "YLANG_HOOK_MODEL": "auto",
+            "YLANG_HOOK_TIMEOUT_SEC": os.environ.get("YLANG_HOOK_TIMEOUT_SEC", "45"),
             "YLANG_CAPTURE_EDIT_FEEDBACK": _capture_edit_feedback_env(),
         }
         env.update(_correlation_env(payload))

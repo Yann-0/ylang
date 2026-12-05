@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Codex and Grok plugins** — `deploy/codex-plugin/` (portable `plugin.json` + `mcp.json` + skill, repo marketplace `.agents/plugins/marketplace.json`) and `deploy/grok-plugin/` (Claude-compatible layout Grok installs). Tokens stay in the environment.
 - **Host client install** — `deploy/install-local-clients.sh` symlinks the three plugins into the user home and writes MCP config without printing the token.
 - **Feature catalog** — `docs/features.md`, `ylang help`, and the console page `/console/help` list every face, tool, catalog, client plugin, and operator command.
+- **Review retrieval** — the first content word that matches a template name outranks a later word such as "tests", so a review request selects `copilot-review` ahead of `copilot-test`.
+- **Cursor hook timeout** — default `YLANG_HOOK_TIMEOUT_SEC` is 45s so a local improver can finish before the hook fail-opens.
 
 ## [0.8.0] - 2026-12-03
 
