@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Host client install** — `deploy/install-local-clients.sh` symlinks the three plugins into the user home and writes MCP config without printing the token.
 - **Feature catalog** — `docs/features.md`, `ylang help`, and the console page `/console/help` list every face, tool, catalog, client plugin, and operator command.
 - **Review retrieval** — the first content word that matches a template name outranks a later word such as "tests", so a review request selects `copilot-review` ahead of `copilot-test`.
-- **Cursor hook timeout** — default `YLANG_HOOK_TIMEOUT_SEC` is 45s so a local improver can finish before the hook fail-opens.
+- **Branch ledger** — `docs/branches.md` records every GitHub branch as already contained in `main`, and the four local Codex drafts whose patches already shipped under later commits.
 
 ## [0.8.0] - 2026-12-03
 

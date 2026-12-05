@@ -63,6 +63,7 @@ extra:
 nav:
   - Home: README.md
   - Features: features.md
+  - Branch ledger: branches.md
   - Installation: installation.md
   - Configuration: configuration.md
   - Portal: portal.md

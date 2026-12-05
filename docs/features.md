@@ -106,3 +106,5 @@ Guide: [portal](portal.md).
 | Apply code or env changes | `sudo systemctl restart ylang` |
 
 Guide: [deployment](deployment.md).
+
+Branch history and the superseded Codex drafts are listed in [branches.md](branches.md).

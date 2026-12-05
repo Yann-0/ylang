@@ -97,6 +97,7 @@ FEATURE_CATALOG: tuple[HelpSection, ...] = (
             HelpItem("Service", "systemd ylang.service. Code and ylang.env changes need sudo systemctl restart ylang."),
             HelpItem("Prompt refresh", "ylang-prompts-refresh.timer runs ylang prompts refresh --all for enabled sources."),
             HelpItem("Doctor", "ylang doctor checks storage, keys, Ollama, and whether the running version matches the package."),
+            HelpItem("Branches", "Every feature branch is finalized on main. See docs/branches.md. Do not merge the old Codex tips with a normal merge."),
         ),
     ),
 )

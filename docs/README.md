@@ -8,6 +8,7 @@ Ylang is a **local-first personal AI efficiency layer**: an [MCP](https://modelc
 |----------|-------------|
 | [Installation](installation.md) | Virtualenv, editable install, first run |
 | [Features](features.md) | Every face, tool, catalog, client plugin, and operator command |
+| [Branch ledger](branches.md) | Every GitHub and local branch, and where its feature lives on `main` |
 | [Configuration](configuration.md) | Complete env/runtime catalog, authority order, privacy, OTLP |
 | [Portal](portal.md) | Admin UI — every `/console` page with screenshots |
 | [Models](models.md) | Activity buckets, tested defaults, Cursor aliases, `resolution_reason` / `alias_source` |
