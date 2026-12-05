@@ -44,10 +44,10 @@ if [[ -r /srv/ylang/ylang.env ]]; then
 fi
 EOF
 
-python3 - "${HOME_DIR}/.claude.json" "${token}" <<'PY'
+python3 - "${HOME_DIR}/.claude.json" <<'PY'
 import json, sys
 from pathlib import Path
-path, token = Path(sys.argv[1]), sys.argv[2]
+path = Path(sys.argv[1])
 data = {}
 if path.is_file():
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -55,7 +55,7 @@ servers = data.setdefault("mcpServers", {})
 servers["ylang"] = {
     "type": "http",
     "url": "http://127.0.0.1:8787/mcp",
-    "headers": {"Authorization": f"Bearer {token}"},
+    "headers": {"Authorization": "Bearer ${YLANG_AUTH_TOKEN}"},
 }
 path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 path.chmod(0o600)

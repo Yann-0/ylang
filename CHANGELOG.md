@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Feature catalog** — `docs/features.md`, `ylang help`, and the console page `/console/help` list every face, tool, catalog, client plugin, and operator command.
 - **Review retrieval** — the first content word that matches a template name outranks a later word such as "tests", so a review request selects `copilot-review` ahead of `copilot-test`.
 - **Agent review fixes** — login `next` stays on this host; `OPENAI_API_KEY` is an HTTP bearer only when `YLANG_TRUST_OPENAI_KEY_AS_BEARER` is set; operator-local skills are marked eligible after a successful refresh; Help lists the console pages; gated empty states say Parameters.
+- **Review leftovers** — client install no longer writes the bearer into `~/.claude.json`; large libraries score an FTS shortlist plus linked skills; console labels match the nav.
 
 ## [0.8.0] - 2026-12-03
 

@@ -1,9 +1,11 @@
 # Ylang — Open backlog
 
-**Updated:** 2026-07-19 (v0.5.2)  
+**Updated:** 2026-12-05 (v0.8.0)  
 **Status:** Active — items not yet shipped
 
-Completed work: [backlog-shipped.md](./backlog-shipped.md).
+Completed work: [backlog-shipped.md](./backlog-shipped.md). Operator review and hygiene follow-ups: [2026-12-05 agent review](./reviews/2026-12-05-agent-review.md).
+
+Historical sections below record 0.5.x readiness loops; they are not open work.
 
 ---
 

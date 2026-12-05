@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
-from ylang.console.layout import render_console_page
+from ylang.console.layout import render_console_page, render_empty_state
 from ylang.library.patterns import DetectedPattern, TemplateProposal
 
 def render_patterns_page(
@@ -43,11 +43,17 @@ def render_patterns_page(
             f'<span class="badge">{pattern.occurrence_count}×</span></h3>'
             f"<pre>{escape(pattern.sample_text[:500])}</pre>{proposal_html}</div>"
         )
+    patterns_list = "".join(blocks)
+    if not patterns_list:
+        patterns_list = render_empty_state(
+            title="No patterns yet",
+            body="Run pattern detection above to scan improver usage for repeated phrases.",
+        )
     body = (
         alert
         + '<p class="subtitle">Run detection on demand (may call LLM to synthesize template bodies).</p>'
         + '<form method="post" action="/console/patterns/run" class="panel"><button type="submit">Run pattern detection</button></form>'
-        + ("".join(blocks) or '<div class="panel">No patterns stored yet — run detection above.</div>')
+        + patterns_list
     )
     return render_console_page(
         title="Patterns",

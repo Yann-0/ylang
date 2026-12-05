@@ -212,7 +212,7 @@ def render_control_page(
     )
     return render_console_page(
         title="Operator Hub",
-        subtitle="Health KPIs, governed proposals, and quick operator links",
+        subtitle="The Operator Hub — health KPIs, governed proposals, and quick operator links",
         body_html=body,
         active_nav="control",
     )

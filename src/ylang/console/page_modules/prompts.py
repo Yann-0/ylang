@@ -76,7 +76,8 @@ imports never become scheduled sources.</p>
 </div>
 """
     return render_console_page(
-        title="Prompt sources",
+        title="Sources",
+        subtitle="Allowlisted prompt catalogs — refresh automatically; trust manually",
         body_html=body,
         active_nav="sources",
     )
@@ -99,7 +100,8 @@ def render_candidates_page(
             primary_label="Sources",
         )
         return render_console_page(
-            title="Prompt candidates",
+            title="Candidates",
+            subtitle="Untrusted imports in quarantine until you promote them",
             body_html=body,
             active_nav="candidates",
         )
@@ -172,7 +174,8 @@ execution is CLI: <code>ylang prompts candidates evaluate ID --mode execute</cod
 {detail}
 """
     return render_console_page(
-        title="Prompt candidates",
+        title="Candidates",
+        subtitle="Untrusted imports in quarantine until you promote them",
         body_html=body,
         active_nav="candidates",
     )

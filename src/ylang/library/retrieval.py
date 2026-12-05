@@ -18,6 +18,8 @@ _WORD_RE = re.compile(r"\w+")
 _LINKED_SKILL_BOOST = 4
 _LEAD_NAME_BOOST = 8
 _MAX_LINKED_SKILL_INJECTIONS = 2
+_LARGE_LIBRARY_THRESHOLD = 25
+_FTS_SCORING_SHORTLIST_LIMIT = 20
 _LEAD_STOPWORDS = frozenset(
     {
         "add",
@@ -83,6 +85,8 @@ def _fts_rank_map(
     summaries: list[TemplateSummary],
     text: str,
     tool: str,
+    *,
+    limit: int = _FTS_SCORING_SHORTLIST_LIMIT,
 ) -> dict[str, float]:
     query = _fts_query(text, tool)
     if not query:
@@ -92,11 +96,31 @@ def _fts_rank_map(
         query,
         summaries=summaries,
         recall_body=library.recall,
-        limit=max(20, len(summaries)),
+        limit=limit,
     )
     if not hits:
         return {}
     return {template_id: max(0.0, -rank) for template_id, rank in hits}
+
+
+def _summaries_for_retrieval_scoring(
+    summaries: list[TemplateSummary],
+    *,
+    fts_ranks: dict[str, float],
+    linked_skill_ids: frozenset[str] | None,
+    preferred_ids: frozenset[str] | None,
+) -> list[TemplateSummary]:
+    """Cap scoring to an FTS shortlist plus provenance-linked (and preferred) ids."""
+    if len(summaries) <= _LARGE_LIBRARY_THRESHOLD:
+        return summaries
+    candidate_ids: set[str] = set(fts_ranks)
+    if linked_skill_ids:
+        candidate_ids.update(linked_skill_ids)
+    if preferred_ids:
+        candidate_ids.update(preferred_ids)
+    if not candidate_ids:
+        return []
+    return [summary for summary in summaries if summary.template_id in candidate_ids]
 
 
 def _name_keywords(summary: TemplateSummary) -> set[str]:
@@ -239,9 +263,20 @@ def select_reference_prompts(
     linked = linked_skill_ids
     if linked is None:
         linked = _provenance_linked_template_ids(library._connection)
-    fts_ranks = _fts_rank_map(library, summaries, text, tool)
-    ranked = sorted(
+    fts_limit = (
+        _FTS_SCORING_SHORTLIST_LIMIT
+        if len(summaries) > _LARGE_LIBRARY_THRESHOLD
+        else max(_FTS_SCORING_SHORTLIST_LIMIT, len(summaries))
+    )
+    fts_ranks = _fts_rank_map(library, summaries, text, tool, limit=fts_limit)
+    scoring_pool = _summaries_for_retrieval_scoring(
         summaries,
+        fts_ranks=fts_ranks,
+        linked_skill_ids=linked,
+        preferred_ids=preferred_ids,
+    )
+    ranked = sorted(
+        scoring_pool,
         key=lambda summary: _score_template(
             summary,
             text,

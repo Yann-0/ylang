@@ -228,6 +228,61 @@ def test_retrieval_prefers_linked_skill_with_fts(library) -> None:
     assert results[0].template_id == "linked-skill-template"
 
 
+def test_linked_skill_wins_outside_fts_shortlist(library) -> None:
+    """Provenance-linked skills are scored even when absent from the FTS top hits."""
+    from ylang.library.types import TemplateParam
+
+    for index in range(26):
+        library.save(
+            f"fts-filler-{index:02d}",
+            name=f"Filler {index:02d}",
+            body="please review this pull request for security issues " * 4,
+            params=[],
+            source="user",
+            visibility="public",
+            tags=["noise"],
+        )
+    library.save(
+        "linked-skill-template",
+        name="Linked skill",
+        body="review pull request checklist security tests",
+        params=[TemplateParam(name="topic", description="Topic")],
+        source="user",
+        visibility="private",
+        tags=["artifact:skill", "code"],
+    )
+    library._connection.execute(
+        "DELETE FROM templates_fts WHERE template_id = ?",
+        ("linked-skill-template",),
+    )
+    library._connection.execute(
+        """
+        INSERT INTO template_provenance (
+            template_id, version, item_id, source_id,
+            upstream_revision, content_hash, canonical_url, promoted_at
+        ) VALUES (?, 1, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "linked-skill-template",
+            "operator-local-skills:review-pr/SKILL.md",
+            "operator-local-skills",
+            "rev",
+            "hash",
+            None,
+            utcnow_iso(),
+        ),
+    )
+    library._connection.commit()
+    results = select_reference_prompts(
+        library,
+        "please review this pull request for security issues",
+        "edit_file",
+        limit=1,
+    )
+    assert results
+    assert results[0].template_id == "linked-skill-template"
+
+
 def test_drift_report_and_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = tmp_path / "skills"
     (root / "review-pr").mkdir(parents=True)

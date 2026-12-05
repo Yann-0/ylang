@@ -313,15 +313,20 @@ When `YLANG_TRANSPORT=http`, the same process serves `/console/*` (session cooki
 
 Operator Hub (`/console/control`) includes the **Optimize Ylang** wizard (`#optimize-wizard`: diagnose → propose → apply → measure) plus KPIs and top applyable proposals.
 
-### Intended navigation IA
+### Console navigation
 
-Target information architecture (document even if the live nav is still a flat list):
+Primary nav matches [features.md](features.md#console-map):
 
-| Group | Pages | Notes |
-|-------|-------|-------|
-| **Core** | Control, Overview, Usage, Improver, Templates, Facts, Patterns, Proposals | Always visible; Operator Hub is the ops home |
-| **Learn** | Experiments, Feedback | **Gated** — appear in nav only when runtime flags `experiments` / `edit_feedback` are on |
-| **System** | Data, Advisor, Setup, Parameters, Ops | Advanced or primary per IA; Health linked from Setup |
+| Page | Path |
+|------|------|
+| Today, Quality, Routing, Control | `/console/today`, `/console/quality`, `/console/routing`, `/console/control` |
+| Overview, Usage, Improver | `/console`, `/console/usage`, `/console/improver` |
+| Templates, Candidates, Sources | `/console/templates`, `/console/candidates`, `/console/sources` |
+| Facts, Patterns, Proposals | `/console/facts`, `/console/patterns`, `/console/proposals` |
+| Privacy, Parameters, Data, Advisor, Ops | `/console/privacy`, `/console/settings`, `/console/data`, `/console/advisor`, `/console/ops` |
+| Help | `/console/help` |
+
+Experiments and Feedback appear in the nav only when their flags are on. Setup stays in the primary nav until the first-run checklist is complete. Data, Advisor, and Ops are under the Advanced menu in the live chrome.
 
 Templates support `visibility=archived` (excluded from improver retrieval) and toxic quarantine (`toxic=1` / `archive-toxic`). Data manager adds search + safe mutators (cache clear, usage scrub). Parameters exposes Fast/cheap vs Quality presets, preferred-template chips, and a pending-proposals embed.
 

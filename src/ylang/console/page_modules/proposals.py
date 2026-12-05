@@ -5,7 +5,7 @@ from __future__ import annotations
 from html import escape
 
 from ylang.console.apply_audit import ApplyAuditEntry
-from ylang.console.layout import render_console_page
+from ylang.console.layout import render_console_page, render_empty_state
 from ylang.console.proposals import PendingProposal
 
 def _proposal_apply_summary(item: PendingProposal) -> str:
@@ -45,6 +45,14 @@ def render_proposals_page(
             f'<input type="hidden" name="proposal_id" value="{escape(item.proposal_id)}">'
             f'<button type="submit">Apply</button></form></div>'
         )
+    pending_panel = "".join(proposal_blocks)
+    if not pending_panel:
+        pending_panel = render_empty_state(
+            title="No pending proposals",
+            body="No applyable proposals in the last 7 days. Check Operator Hub or run the optimizer.",
+            primary_href="/console/control",
+            primary_label="Operator Hub",
+        )
     audit_rows = []
     for entry in audit_entries:
         audit_rows.append(
@@ -58,7 +66,7 @@ def render_proposals_page(
 {flash}
 <p class="subtitle">Proposals are suggest-only until you click <strong>Apply</strong>. Nothing is auto-applied.</p>
 <div class="panel"><h2>Pending proposals</h2>
-{"".join(proposal_blocks) or "<p>No applyable proposals in the last 7 days.</p>"}</div>
+{pending_panel}</div>
 <div class="panel"><h2>Apply audit log</h2>
 <div class="table-wrap">
 <table><thead><tr><th>Time</th><th>Actor</th><th>Proposal</th><th>Action</th><th>Detail</th></tr></thead>

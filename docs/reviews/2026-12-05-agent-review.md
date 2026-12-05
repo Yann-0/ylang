@@ -36,3 +36,22 @@ Six specialists reviewed Ylang read-only. The coordinator applied only do-now fi
 - `tests/test_library_retrieval.py::test_lead_word_outranks_a_later_test_mention`
 
 `sudo systemctl restart ylang` is required before `/console/help` and login behavior match this commit.
+
+## Second pass
+
+Closed after the restart:
+
+- `deploy/install-local-clients.sh` writes `Bearer ${YLANG_AUTH_TOKEN}` into `~/.claude.json`. This host's file was rewritten and no longer contains the token.
+- Libraries larger than 25 templates are scored from an FTS shortlist of 20 plus provenance-linked skills. A linked skill still ranks when it is outside the FTS hits.
+- Control's subtitle says Operator Hub. Sources and Candidates use those nav words. Empty Patterns and Proposals use the shared empty state.
+- `docs/backlog.md` is dated 2026-12-05 / v0.8.0. `docs/architecture.md` lists the current console nav. The installed hook default is already 45s.
+
+## Still open
+
+- Console CSRF and `SameSite`.
+- A non-zero default rate limit, and tighter systemd sandbox flags on `ylang.service` and the refresh timer.
+- A host allowlist for manual CSV import.
+- Remote email digest, full aiosqlite, and improver SLO evidence (BL-010).
+- When both the operator review skill and `copilot-review` match, the operator skill can rank first. That is intended overlap, not a bad row.
+
+Restart again after this pass so the console label changes load. Retrieval and the install script do not need a restart to be used by the next CLI or hook process, because they are read from the checkout.
