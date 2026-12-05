@@ -671,7 +671,7 @@ Aliases are applied **before** LiteLLM-routable checks, so local rewrites can ov
 |----------|---------|-------------|
 | `YLANG_HOOK_DISABLED` | *(unset)* | Set to `1` to skip auto prompt improvement |
 | `YLANG_HOOK_MODEL` | `auto` | Model for `improve_prompt`; `auto` uses `YLANG_MODELS_IMPROVE` routing |
-| `YLANG_HOOK_TIMEOUT_SEC` | `15` (example deploy uses `22`) | MCP call timeout; on timeout the hook fail-opens; keep above improver timeout |
+| `YLANG_HOOK_TIMEOUT_SEC` | `45` | MCP call timeout; on timeout the hook fail-opens; keep above `YLANG_IMPROVER_TIMEOUT_SEC` (e.g. 18) |
 | `YLANG_MCP_URL` | from `~/.cursor/mcp.json` | Override MCP HTTP URL for hooks |
 | `YLANG_AUTH_TOKEN` | from mcp.json / env | Bearer token for hook MCP calls |
 

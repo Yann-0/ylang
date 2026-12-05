@@ -23,6 +23,41 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_MIN_HOOK_TIMEOUT_SEC = 45.0
+_DEPLOY_ENV_PATH = Path("/srv/ylang/ylang.env")
+
+
+def _read_deploy_env_var(key: str) -> str:
+    """Read one deploy key from ``/srv/ylang/ylang.env`` when the file exists."""
+    try:
+        if not _DEPLOY_ENV_PATH.is_file():
+            return ""
+        for line in _DEPLOY_ENV_PATH.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            name, _, value = stripped.partition("=")
+            if name.strip() == key:
+                return value.strip()
+    except OSError:
+        return ""
+    return ""
+
+
+def _export_hook_timeout_sec() -> str:
+    """Resolve hook MCP timeout (never below 45 seconds)."""
+    raw = (
+        os.environ.get("YLANG_HOOK_TIMEOUT_SEC", "").strip()
+        or _read_deploy_env_var("YLANG_HOOK_TIMEOUT_SEC")
+        or "45"
+    )
+    try:
+        value = float(raw)
+    except ValueError:
+        value = _MIN_HOOK_TIMEOUT_SEC
+    value = max(_MIN_HOOK_TIMEOUT_SEC, value)
+    return str(int(value) if value.is_integer() else value)
+
 
 def _load_ylang_mcp() -> tuple[str, str]:
     """Read ylang URL and bearer token from ``~/.cursor/mcp.json``."""
@@ -92,7 +127,7 @@ def main() -> None:
             "YLANG_MCP_URL": mcp_url,
             "YLANG_AUTH_TOKEN": auth_token,
             "YLANG_HOOK_MODEL": "auto",
-            "YLANG_HOOK_TIMEOUT_SEC": os.environ.get("YLANG_HOOK_TIMEOUT_SEC", "45"),
+            "YLANG_HOOK_TIMEOUT_SEC": _export_hook_timeout_sec(),
             "YLANG_CAPTURE_EDIT_FEEDBACK": _capture_edit_feedback_env(),
         }
         env.update(_correlation_env(payload))

@@ -41,12 +41,12 @@ Refresh automatically. Trust manually.
 
 | Source | What lands | Promotion |
 |--------|------------|-----------|
-| `prompts-chat` | CC0 prompt CSV | Quarantine until `ylang prompts candidates promote` |
-| `fabric-patterns` | Fabric `system.md` patterns | Quarantine |
-| `github-awesome-copilot` | `skills/**/SKILL.md` | Quarantine. No tool grants. |
+| `prompts-chat` | CC0 prompt CSV | Quarantine until `ylang prompts candidates promote` or explicit `promote-bulk` (low risk) |
+| `fabric-patterns` | Fabric `system.md` patterns | Quarantine; bulk promote is low-risk only |
+| `github-awesome-copilot` | `skills/**/SKILL.md` | Quarantine. No tool grants. High-risk stays quarantined. |
 | `operator-local-skills` | Your `SKILL.md` / `*.prompt.md` directory | First file needs a promote. Later edits can auto-apply. |
 
-Related commands: `ylang prompts sources`, `refresh`, `candidates`, `drift`, `metrics`.
+Related commands: `ylang prompts sources`, `refresh`, `candidates`, `candidates promote-bulk`, `drift`, `metrics`. Refresh never auto-promotes.
 
 The improver injects at most two linked skills. A fast-path timeout still prefers those skills over one oversized learned template.
 

@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import difflib
 import json
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ylang.importer.convert import normalize_body
 from ylang.importer.evaluate import measure_template_observational
+from ylang.importer.policy import MAX_INGEST_ITEMS
 from ylang.importer.source_store import PromptSourceStore
-from ylang.importer.source_types import SourceItem
+from ylang.importer.source_types import (
+    PUBLIC_BULK_PROMOTE_SOURCE_IDS,
+    RiskLevel,
+    SourceItem,
+)
 from ylang.library.store import Library
 from ylang.library.types import Template, TemplateParam
 
@@ -146,6 +152,97 @@ def promote_candidate(
         injections=baseline.injections if baseline is not None else 0,
     )
     return template
+
+
+_BULK_PROMOTE_STATES: tuple[str, ...] = ("candidate_new", "candidate_changed")
+
+
+@dataclass(frozen=True, slots=True)
+class BulkPromoteSkip:
+    """One candidate skipped during bulk promotion."""
+
+    item_id: str
+    source_id: str
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class BulkPromoteSummary:
+    """Aggregate outcome of ``promote_bulk``."""
+
+    promoted: int
+    skipped: int
+    by_source: dict[str, dict[str, int]]
+    skipped_items: tuple[BulkPromoteSkip, ...] = ()
+
+
+def promote_bulk(
+    store: PromptSourceStore,
+    library: Library,
+    *,
+    source_ids: tuple[str, ...] = PUBLIC_BULK_PROMOTE_SOURCE_IDS,
+    risk_levels: tuple[RiskLevel, ...] = ("low",),
+    usage_store: UsageStore | None = None,
+) -> BulkPromoteSummary:
+    """Promote low-risk public-catalog candidates. Never called by refresh."""
+    allowed_risk = frozenset(risk_levels)
+    by_source: dict[str, dict[str, int]] = {
+        source_id: {"promoted": 0, "skipped": 0} for source_id in source_ids
+    }
+    promoted = 0
+    skipped = 0
+    skipped_items: list[BulkPromoteSkip] = []
+
+    for source_id in source_ids:
+        items = store.list_items(
+            source_id=source_id,
+            states=_BULK_PROMOTE_STATES,
+            limit=MAX_INGEST_ITEMS,
+        )
+        for item in items:
+            if item.candidate_state == "quarantined":
+                skipped += 1
+                by_source[source_id]["skipped"] += 1
+                skipped_items.append(
+                    BulkPromoteSkip(item.item_id, source_id, "quarantined")
+                )
+                continue
+            if item.risk_level == "high":
+                skipped += 1
+                by_source[source_id]["skipped"] += 1
+                skipped_items.append(
+                    BulkPromoteSkip(item.item_id, source_id, "high-risk")
+                )
+                continue
+            if item.risk_level not in allowed_risk:
+                skipped += 1
+                by_source[source_id]["skipped"] += 1
+                skipped_items.append(
+                    BulkPromoteSkip(item.item_id, source_id, f"risk={item.risk_level}")
+                )
+                continue
+            try:
+                promote_candidate(
+                    store,
+                    library,
+                    item.item_id,
+                    usage_store=usage_store,
+                )
+            except PromotionError as exc:
+                skipped += 1
+                by_source[source_id]["skipped"] += 1
+                skipped_items.append(
+                    BulkPromoteSkip(item.item_id, source_id, str(exc))
+                )
+                continue
+            promoted += 1
+            by_source[source_id]["promoted"] += 1
+    return BulkPromoteSummary(
+        promoted=promoted,
+        skipped=skipped,
+        by_source=by_source,
+        skipped_items=tuple(skipped_items),
+    )
 
 
 def reject_candidate(store: PromptSourceStore, item_id: str) -> SourceItem:

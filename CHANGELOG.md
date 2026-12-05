@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Public catalog bulk promote** — `ylang prompts candidates promote-bulk` is an explicit low-risk command for Tier A sources; high-risk stays quarantined; refresh still does not auto-promote.
 - **Claude Code plugin** — `deploy/claude-plugin/` bundles HTTP MCP (`ylang` at `/mcp`) and `skills/ylang/SKILL.md`; document `claude plugin install` and `YLANG_AUTH_TOKEN` in `docs/external-clients.md`.
 - **Codex and Grok plugins** — `deploy/codex-plugin/` (portable `plugin.json` + `mcp.json` + skill, repo marketplace `.agents/plugins/marketplace.json`) and `deploy/grok-plugin/` (Claude-compatible layout Grok installs). Tokens stay in the environment.
 - **Host client install** — `deploy/install-local-clients.sh` symlinks the three plugins into the user home and writes MCP config without printing the token.

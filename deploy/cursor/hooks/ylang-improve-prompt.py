@@ -52,19 +52,40 @@ _USER_QUERY_RE = re.compile(r"<user_query>\s*(.*?)\s*</user_query>", re.DOTALL)
 _TIMESTAMP_RE = re.compile(r"<timestamp>.*?</timestamp>\s*", re.DOTALL)
 # Match ylang-off / /ylang-off as a token (not inside longer identifiers).
 _YLANG_OFF_RE = re.compile(r"(?<![\w-])/?ylang-off(?![\w-])", re.IGNORECASE)
-_DEFAULT_HOOK_TIMEOUT_SEC = 45.0
+_MIN_HOOK_TIMEOUT_SEC = 45.0
+_DEPLOY_ENV_PATH = Path("/srv/ylang/ylang.env")
+
+
+def _read_deploy_env_var(key: str) -> str:
+    """Read one non-secret deploy key from ``/srv/ylang/ylang.env`` when present."""
+    try:
+        if not _DEPLOY_ENV_PATH.is_file():
+            return ""
+        for line in _DEPLOY_ENV_PATH.read_text(encoding="utf-8").splitlines():
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            name, _, value = stripped.partition("=")
+            if name.strip() == key:
+                return value.strip()
+    except OSError:
+        return ""
+    return ""
 
 
 def _hook_timeout_sec() -> float:
-    """Return MCP call timeout in seconds (``YLANG_HOOK_TIMEOUT_SEC``, default 45)."""
-    raw = os.environ.get("YLANG_HOOK_TIMEOUT_SEC", "").strip()
+    """Return MCP call timeout in seconds (minimum 45; above improver budget)."""
+    raw = (
+        os.environ.get("YLANG_HOOK_TIMEOUT_SEC", "").strip()
+        or _read_deploy_env_var("YLANG_HOOK_TIMEOUT_SEC")
+    )
     if not raw:
-        return _DEFAULT_HOOK_TIMEOUT_SEC
+        return _MIN_HOOK_TIMEOUT_SEC
     try:
         value = float(raw)
     except ValueError:
-        return _DEFAULT_HOOK_TIMEOUT_SEC
-    return max(1.0, value)
+        return _MIN_HOOK_TIMEOUT_SEC
+    return max(_MIN_HOOK_TIMEOUT_SEC, value)
 
 
 def _env_flag_truthy(environ: Mapping[str, str], key: str) -> bool:

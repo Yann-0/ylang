@@ -22,7 +22,9 @@ from ylang.importer.metrics import collect_metrics
 from ylang.importer.policy import SourcePolicyError
 from ylang.importer.promote import (
     PromotionError,
+    BulkPromoteSummary,
     candidate_diff_text,
+    promote_bulk,
     promote_candidate,
     reject_candidate,
     review_candidate,
@@ -120,6 +122,19 @@ def build_prompts_parser() -> argparse.ArgumentParser:
     promote.add_argument("item_id")
     promote.add_argument("--acknowledge-risk", action="store_true")
     promote.add_argument("--template-id", default=None)
+    promote_bulk_cmd = cand_sub.add_parser(
+        "promote-bulk",
+        help=(
+            "Promote candidate_new/changed from public catalogs "
+            "(prompts-chat, fabric-patterns, github-awesome-copilot); low risk only"
+        ),
+    )
+    promote_bulk_cmd.add_argument(
+        "--risk",
+        choices=("low", "low,review"),
+        default="low",
+        help="Risk filter (default: low only; high and quarantined are always skipped)",
+    )
     evaluate = cand_sub.add_parser(
         "evaluate",
         help="Inspect (default, zero paid calls) or execute a bounded Engine comparison",
@@ -157,6 +172,15 @@ def build_prompts_parser() -> argparse.ArgumentParser:
 
     groups.add_parser("metrics", help="Local source/candidate and promoted-usage metrics")
     return parser
+
+
+def _bulk_promote_payload(summary: BulkPromoteSummary) -> dict[str, object]:
+    """Serialize bulk promotion counts for CLI JSON output."""
+    return {
+        "promoted": summary.promoted,
+        "skipped": summary.skipped,
+        "by_source": summary.by_source,
+    }
 
 
 def _print_source_row(source: PromptSource) -> None:
@@ -275,6 +299,19 @@ def run_prompts_cli(argv: list[str] | None = None) -> int:
             print(json.dumps(asdict(metrics), indent=2))
             return 0
         command = args.command
+        if command == "promote-bulk":
+            if args.risk == "low":
+                risk_levels: tuple[str, ...] = ("low",)
+            else:
+                risk_levels = ("low", "review")
+            summary = promote_bulk(
+                source_store,
+                stores.library,
+                risk_levels=risk_levels,  # type: ignore[arg-type]
+                usage_store=stores.store,
+            )
+            print(json.dumps(_bulk_promote_payload(summary), indent=2))
+            return 0
         if command == "list":
             states = (args.state,) if args.state else tuple(REVIEW_QUEUE_STATES)
             items = source_store.list_items(

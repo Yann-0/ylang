@@ -78,6 +78,7 @@ ylang prompts candidates diff <id>
 ylang prompts candidates review <id>
 ylang prompts candidates reject <id>
 ylang prompts candidates promote <id> [--acknowledge-risk]
+ylang prompts candidates promote-bulk [--risk low|low,review]
 ylang prompts candidates evaluate <id> [--vs TEMPLATE] [--fixture-file PATH]
 ylang prompts candidates evaluate <id> --mode execute --simulated --vs TEMPLATE --fixture-file PATH
 ylang prompts candidates evaluate <id> --mode execute --authorize-paid --budget-usd 0.50 --model MODEL --vs TEMPLATE --fixture-file PATH
@@ -87,6 +88,12 @@ ylang prompts metrics
 `--all` never includes `manual-import`. High-risk candidates require
 `--acknowledge-risk`. Promotion creates an immutable `user` template version
 with provenance; upstream `tools` metadata is stored, never granted.
+
+`promote-bulk` is an explicit operator command (refresh never calls it). It
+promotes `candidate_new` and `candidate_changed` rows from `prompts-chat`,
+`fabric-patterns`, and `github-awesome-copilot` only. The default `--risk low`
+skips `review` and always skips `high` and `quarantined` items.
+`operator-local-skills` and `manual-import` are out of scope.
 
 ### Evaluate modes
 

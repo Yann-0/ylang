@@ -254,7 +254,7 @@ SETTING_DESCRIPTIONS: dict[str, str] = {
     "improver_critique": "Second-pass self-critique on improver output.",
     "improver_timeout_sec": (
         "Wall-clock budget (seconds) for improver LLM calls; 0 disables. "
-        "Default 12; keep below YLANG_HOOK_TIMEOUT_SEC (15)."
+        "Default 12; keep YLANG_HOOK_TIMEOUT_SEC at 45+ (above this budget)."
     ),
     "experiments": "A/B improver system prompt variants.",
     "edit_feedback": "Capture edit distance between improved and submitted prompts.",

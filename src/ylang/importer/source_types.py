@@ -11,6 +11,12 @@ ADAPTER_VERSION = "1"
 
 MANUAL_SOURCE_ID = "manual-import"
 
+PUBLIC_BULK_PROMOTE_SOURCE_IDS: tuple[str, ...] = (
+    "prompts-chat",
+    "fabric-patterns",
+    "github-awesome-copilot",
+)
+
 SourceAdapterName = Literal[
     "prompts-chat",
     "github-awesome-copilot",

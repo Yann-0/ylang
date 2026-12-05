@@ -44,7 +44,7 @@ def test_fail_open_emits_continue(
 def test_run_timed_raises_on_slow_coro(
     hook_module, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("YLANG_HOOK_TIMEOUT_SEC", "0.05")
+    monkeypatch.setattr(hook_module, "_hook_timeout_sec", lambda: 0.05)
 
     async def slow() -> str:
         await asyncio.sleep(1.0)
@@ -59,7 +59,7 @@ def test_improve_prompt_timeout_fail_open(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    monkeypatch.setenv("YLANG_HOOK_TIMEOUT_SEC", "0.05")
+    monkeypatch.setattr(hook_module, "_hook_timeout_sec", lambda: 0.05)
     payload = {"prompt": "add dark mode toggle", "composer_mode": "agent"}
 
     async def slow_improve(**_kwargs: object) -> dict[str, str]:

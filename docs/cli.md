@@ -102,6 +102,7 @@ ylang prompts candidates show prompts-chat:character
 ylang prompts candidates diff prompts-chat:character
 ylang prompts candidates reject <id>
 ylang prompts candidates promote <id>
+ylang prompts candidates promote-bulk [--risk low|low,review]
 ylang prompts candidates evaluate <id> [--vs TEMPLATE] [--fixture-file PATH]
 ylang prompts candidates evaluate <id> --mode execute --simulated --vs T --fixture-file F
 ylang prompts candidates evaluate <id> --mode execute --authorize-paid --budget-usd 0.5 --model M --vs T --fixture-file F
