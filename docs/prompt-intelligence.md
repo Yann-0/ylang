@@ -182,6 +182,12 @@ Improver retrieval ranks active (non-archived) templates with `templates_fts`
 first, then accept-rate blending, preferring provenance-linked skills and
 capping linked-skill injection to two templates per improve call.
 
+Bulk-promoted Tier A catalogs (`prompts-chat`, `fabric-patterns`,
+`github-awesome-copilot`) stay in `search_templates`, but **default improver
+injection** skips rows that have no accept-rate samples and no lifetime improver
+usage yet. Linked skills (`artifact:skill`, `operator-local-skills`) and
+templates that have been injected at least once remain eligible.
+
 ## Permissions and failure states
 
 | Action | Permission | Failure |

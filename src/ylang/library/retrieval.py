@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sqlite3
 
+from ylang.importer.source_types import PUBLIC_BULK_PROMOTE_SOURCE_IDS
 from ylang.library.effectiveness import (
     blend_retrieval_score,
     retrieval_blocked_template_ids,
@@ -12,7 +13,7 @@ from ylang.library.effectiveness import (
 from ylang.library.search import search_templates_hybrid
 from ylang.library.store import Library
 from ylang.library.types import TemplateSummary
-from ylang.usage.store import UsageStore
+from ylang.usage.store import UsageStore, UsageWindow
 
 _WORD_RE = re.compile(r"\w+")
 _LINKED_SKILL_BOOST = 4
@@ -195,6 +196,92 @@ def _exclude_retrieval_blocked_templates(
     return [summary for summary in summaries if summary.template_id not in blocked]
 
 
+def _provenance_source_by_template_id(
+    connection: sqlite3.Connection,
+) -> dict[str, str]:
+    """Map template id to bulk-promote source id from newest provenance row."""
+    if not connection.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='template_provenance'"
+    ).fetchone():
+        return {}
+    latest: dict[str, tuple[int, str]] = {}
+    for row in connection.execute(
+        "SELECT template_id, source_id, version FROM template_provenance"
+    ):
+        template_id = str(row[0])
+        source_id = str(row[1])
+        version = int(row[2])
+        current = latest.get(template_id)
+        if current is None or version > current[0]:
+            latest[template_id] = (version, source_id)
+    return {template_id: source_id for template_id, (_, source_id) in latest.items()}
+
+
+def _bulk_public_source_id(
+    summary: TemplateSummary,
+    provenance_sources: dict[str, str],
+) -> str | None:
+    """Return Tier A catalog source when the template came from bulk promote."""
+    source_id = provenance_sources.get(summary.template_id)
+    if source_id in PUBLIC_BULK_PROMOTE_SOURCE_IDS:
+        return source_id
+    for tag in summary.tags:
+        if not tag.startswith("source:"):
+            continue
+        candidate = tag.removeprefix("source:")
+        if candidate in PUBLIC_BULK_PROMOTE_SOURCE_IDS:
+            return candidate
+    return None
+
+
+def _is_provenance_linked_skill(
+    summary: TemplateSummary,
+    *,
+    bulk_source_id: str | None,
+) -> bool:
+    """Skills stay injectable even when bulk-catalog provenance has no usage yet."""
+    if "artifact:skill" in summary.tags:
+        return True
+    if bulk_source_id == "operator-local-skills":
+        return True
+    return False
+
+
+def _templates_with_improver_usage(store: UsageStore) -> frozenset[str]:
+    from ylang.usage.improver_analytics import template_injection_counts
+
+    counts = template_injection_counts(store, UsageWindow.all_time())
+    return frozenset(
+        template_id for template_id, injections in counts.items() if injections > 0
+    )
+
+
+def _exclude_unused_bulk_public_templates(
+    summaries: list[TemplateSummary],
+    connection: sqlite3.Connection,
+    *,
+    effectiveness: dict[str, float] | None = None,
+    store: UsageStore | None = None,
+) -> list[TemplateSummary]:
+    """Drop bulk-public catalogs from improver injection until they earn usage."""
+    provenance_sources = _provenance_source_by_template_id(connection)
+    usage_ids = _templates_with_improver_usage(store) if store is not None else frozenset()
+
+    def keep(summary: TemplateSummary) -> bool:
+        bulk_source = _bulk_public_source_id(summary, provenance_sources)
+        if bulk_source is None:
+            return True
+        if _is_provenance_linked_skill(summary, bulk_source_id=bulk_source):
+            return True
+        if effectiveness and summary.template_id in effectiveness:
+            return True
+        if summary.template_id in usage_ids:
+            return True
+        return False
+
+    return [summary for summary in summaries if keep(summary)]
+
+
 def select_learned_templates(
     library: Library,
     *,
@@ -257,6 +344,12 @@ def select_reference_prompts(
     """Return top-scoring library prompts within a character budget."""
     summaries = _exclude_retrieval_blocked_templates(
         library.list(),
+        effectiveness=effectiveness,
+        store=store,
+    )
+    summaries = _exclude_unused_bulk_public_templates(
+        summaries,
+        library._connection,
         effectiveness=effectiveness,
         store=store,
     )

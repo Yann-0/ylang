@@ -46,6 +46,15 @@ Closed after the restart:
 - Control's subtitle says Operator Hub. Sources and Candidates use those nav words. Empty Patterns and Proposals use the shared empty state.
 - `docs/backlog.md` is dated 2026-12-05 / v0.8.0. `docs/architecture.md` lists the current console nav. The installed hook default is already 45s.
 
+## Third pass (2026-12-06)
+
+After low-risk bulk promote, unused Tier A catalog templates (`prompts-chat`,
+`fabric-patterns`, `github-awesome-copilot`) no longer enter default improver
+injection until they have lifetime usage or accept-rate samples; linked skills
+and `search_templates` are unchanged. Build/qualify/deploy wording in
+`docs/ci.md` and `docs/deployment.md` states that GitHub stores source only and
+on-prem `scripts/onprem_ci.py` runs ruff, pyright, pytest, and mkdocs.
+
 ## Still open
 
 - Console CSRF and `SameSite`.

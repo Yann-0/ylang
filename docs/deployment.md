@@ -427,6 +427,17 @@ sudo -u ylang bash -c 'set -a; source /srv/ylang/ylang.env; set +a; /srv/ylang/a
 ```
 
 
+## Build, CI, and service restarts
+
+GitHub holds source only. **Do not** rely on GitHub Actions to build wheels,
+run `pytest`, or publish the docs site. Qualification runs on the local MSI host
+or **stelliane.dev** via `scripts/onprem_ci.py` (`ruff`, `pyright`, `pytest`,
+`mkdocs build`, and wheel checks). See [ci.md](ci.md).
+
+After deploying application code on the host that owns `/srv/ylang`, restart the
+unit there — for example `sudo systemctl restart ylang.service`. There is no
+cloud deploy job for Ylang itself.
+
 ## Related docs
 
 - [Configuration](configuration.md) — all environment variables, model prioritization, routing recipes

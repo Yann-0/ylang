@@ -11,6 +11,12 @@ All qualification commands run on **stelsrv-d001**. GitHub is the source/review
 system; it is not the CI controller or scheduler. Do not register a GitHub
 self-hosted runner as a substitute. The quickcards runner is unrelated.
 
+**Build and test boundary:** package builds, the docs site, `ruff`, `pyright`,
+`pytest`, and `mkdocs build` run only on the operator's local MSI host or on
+**stelliane.dev**, through `scripts/onprem_ci.py`. GitHub stores source and pull
+requests; **GitHub Actions is not** the build, qualification, or deploy
+controller for Ylang.
+
 ## Controller contract
 
 `scripts/onprem_ci.py` accepts a local bare mirror, an operator-owned file

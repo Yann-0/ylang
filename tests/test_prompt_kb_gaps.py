@@ -283,6 +283,81 @@ def test_linked_skill_wins_outside_fts_shortlist(library) -> None:
     assert results[0].template_id == "linked-skill-template"
 
 
+def test_unused_bulk_prompts_chat_does_not_beat_linked_review(library) -> None:
+    from ylang.library.search import index_template
+
+    noisy_body = "review " * 200
+    library.save(
+        "prompts-chat-noisy",
+        name="Review everything",
+        body=noisy_body,
+        params=[],
+        source="user",
+        visibility="public",
+        tags=["review", "source:prompts-chat"],
+    )
+    index_template(
+        library._connection,
+        template_id="prompts-chat-noisy",
+        name="Review everything",
+        body=noisy_body,
+        tags=["review", "source:prompts-chat"],
+    )
+    library._connection.execute(
+        """
+        INSERT INTO template_provenance (
+            template_id, version, item_id, source_id,
+            upstream_revision, content_hash, canonical_url, promoted_at
+        ) VALUES (?, 1, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "prompts-chat-noisy",
+            "prompts-chat:noisy",
+            "prompts-chat",
+            "rev",
+            "hash",
+            None,
+            utcnow_iso(),
+        ),
+    )
+    library.save(
+        "copilot-review",
+        name="Review and refactor",
+        body="Read the diff before editing.",
+        params=[],
+        source="user",
+        visibility="public",
+        tags=["review", "artifact:skill"],
+    )
+    library._connection.execute(
+        """
+        INSERT INTO template_provenance (
+            template_id, version, item_id, source_id,
+            upstream_revision, content_hash, canonical_url, promoted_at
+        ) VALUES (?, 1, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "copilot-review",
+            "operator-local-skills:review/SKILL.md",
+            "operator-local-skills",
+            "rev",
+            "hash",
+            None,
+            utcnow_iso(),
+        ),
+    )
+    library._connection.commit()
+    results = select_reference_prompts(
+        library,
+        "Review this pull request for bugs and missing tests",
+        "agent",
+        limit=2,
+    )
+    assert results
+    assert results[0].template_id == "copilot-review"
+    assert all(item.template_id != "prompts-chat-noisy" for item in results)
+
+
 def test_drift_report_and_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = tmp_path / "skills"
     (root / "review-pr").mkdir(parents=True)
