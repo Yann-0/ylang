@@ -2,7 +2,7 @@
 
 Ylang integrates with **Claude Code**, **Codex CLI**, and **Grok CLI / Grok bot** the same way: as a **local MCP HTTP server**. Each product keeps its own model backend; Ylang adds tools (`improve_prompt`, templates, facts, usage, …).
 
-Cursor-specific hooks and rules are documented in [cursor-integration.md](cursor-integration.md). This page covers **agents outside Cursor**.
+Cursor-specific hooks and rules are documented in [cursor-integration.md](cursor-integration.md). For a single index of all four clients (Cursor, Claude, Codex, Grok), see [addons.md](addons.md). This page covers **agents outside Cursor** in more detail.
 
 ## Prerequisites
 

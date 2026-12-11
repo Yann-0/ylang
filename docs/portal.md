@@ -85,34 +85,41 @@ During token rotation, set `YLANG_AUTH_TOKEN_PREVIOUS` to accept both old and ne
 
 ## Navigation map
 
-Primary nav is grouped in `console/layout.py`. Gated and less-used items live
-under **Advanced**. Experiments / Feedback appear in primary nav only when
-their flags are on.
+The shared frame is a **left sidebar** in `console/layout.py` (dark workspace, one
+task per screen). Groups:
 
-| Nav | Route | Group | Role |
-|-----|-------|-------|------|
-| Today | `/console/today` | Core | Last 24h requests, spend, success/fail, latency, local vs cloud |
-| Quality | `/console/quality` | Core | 7d improver funnel + weak-accept templates |
-| Routing | `/console/routing` | Core | Model mix, fallbacks, explainable one-liners |
-| Control | `/console/control` | Core | **Operator Hub** — Optimize wizard, KPIs, proposals, inventory |
-| Overview | `/console` | Core | Health, suggestions, improver sandbox |
-| Usage | `/console/usage` | Core | 7-day Chart.js cost/request dashboard |
-| Improver | `/console/improver` | Core | Funnel + template effectiveness |
-| Templates | `/console/templates` | Library | Prompt library studio |
-| Candidates | `/console/candidates` | Library | Review/reject/promote public candidates |
-| Sources | `/console/sources` | Library | Allowlisted catalogs, license, last refresh |
-| Facts | `/console/facts` | Library | Local memory for improver context |
-| Patterns | `/console/patterns` | Library | Detect repeated prompts → learned templates |
-| Proposals | `/console/proposals` | Optimize | Review/apply optimization proposals |
-| Privacy | `/console/privacy` | Optimize | Capture level, retention, observation limits |
-| Experiments | `/console/experiments` | Gated | A/B improver variants (`experiments` on) |
-| Feedback | `/console/feedback` | Gated | Edit-distance events (`edit_feedback` on) |
-| Parameters | `/console/settings` | System | Hot-reload runtime config + presets |
-| Data | `/console/data` | Advanced | SQLite browser + safe mutators |
-| Advisor | `/console/advisor` | Advanced | LLM Q&A over live analytics |
-| Ops | `/console/ops` | Advanced | Backup / export / import / restore |
-| Setup | `/console/setup` | Primary until done | Onboarding checklist |
-| Health | `/console/health` | Linked | Provider checks + hook log |
+| Sidebar group | Items | Routes |
+|---------------|-------|--------|
+| **Today** | Today, Quality, Routing | `/console/today`, `/console/quality`, `/console/routing` |
+| **Library** | Templates, Candidates, Sources, Facts | `/console/templates`, `/console/candidates`, `/console/sources`, `/console/facts` |
+| **Work** | Improver, Patterns, Proposals, Control | `/console/improver`, `/console/patterns`, `/console/proposals`, `/console/control` |
+| **System** | Parameters, Help, Data, Advisor, Ops, Setup | `/console/settings`, `/console/help`, `/console/data`, `/console/advisor`, `/console/ops`, `/console/setup` |
+
+| Nav | Route | Role |
+|-----|-------|------|
+| Today | `/console/today` | Last 24h requests, spend, success/fail, latency, local vs cloud |
+| Quality | `/console/quality` | 7d improver funnel + weak-accept templates |
+| Routing | `/console/routing` | Model mix, fallbacks, explainable one-liners |
+| Control | `/console/control` | **Operator Hub** (page title) — Optimize wizard, KPIs, proposals, inventory; sidebar label **Control** |
+| Improver | `/console/improver` | Funnel + template effectiveness |
+| Templates | `/console/templates` | Prompt library studio |
+| Candidates | `/console/candidates` | Review/reject/promote public candidates |
+| Sources | `/console/sources` | Allowlisted catalogs, license, last refresh |
+| Facts | `/console/facts` | Local memory for improver context |
+| Patterns | `/console/patterns` | Detect repeated prompts → learned templates |
+| Proposals | `/console/proposals` | Review/apply optimization proposals |
+| Experiments | `/console/experiments` | A/B improver variants — listed under **System** when `experiments` is on |
+| Feedback | `/console/feedback` | Edit-distance events — listed under **System** when `edit_feedback` is on |
+| Parameters | `/console/settings` | Hot-reload runtime config + presets |
+| Help | `/console/help` | Feature catalog (same text as `ylang help`) |
+| Data | `/console/data` | SQLite browser + safe mutators |
+| Advisor | `/console/advisor` | LLM Q&A over live analytics |
+| Ops | `/console/ops` | Backup / export / import / restore |
+| Setup | `/console/setup` | Onboarding checklist |
+| Overview | `/console` | Health, suggestions, improver sandbox — **not** in sidebar; deep link / home |
+| Usage | `/console/usage` | 7-day Chart.js dashboard — deep link from Control |
+| Privacy | `/console/privacy` | Capture level, retention, observation limits — deep link |
+| Health | `/console/health` | Provider checks + hook log — linked from Setup |
 
 Deep links still work when a gated page is hidden. Empty states tell you which
 flag to enable.
@@ -558,7 +565,7 @@ Read-mostly SQLite browser with **domain view shortcuts** at the top, server-sid
 
 ![Data browser](images/console/data.png)
 
-**Domain views** (top nav): Usage, Templates, Facts, Feedback, Cache, Audit — each deep-links to the matching table. **All tables** below lists every browsable SQLite table for raw browse.
+**Domain views** (shortcuts on this page): Usage, Templates, Facts, Feedback, Cache, Audit — each deep-links to the matching table. **All tables** below lists every browsable SQLite table for raw browse.
 
 | Query | Purpose |
 |-------|---------|

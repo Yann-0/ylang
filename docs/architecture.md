@@ -315,18 +315,16 @@ Operator Hub (`/console/control`) includes the **Optimize Ylang** wizard (`#opti
 
 ### Console navigation
 
-Primary nav matches [features.md](features.md#console-map):
+Left sidebar chrome is defined in `console/layout.py` and matches [features.md](features.md#console-map):
 
-| Page | Path |
-|------|------|
-| Today, Quality, Routing, Control | `/console/today`, `/console/quality`, `/console/routing`, `/console/control` |
-| Overview, Usage, Improver | `/console`, `/console/usage`, `/console/improver` |
-| Templates, Candidates, Sources | `/console/templates`, `/console/candidates`, `/console/sources` |
-| Facts, Patterns, Proposals | `/console/facts`, `/console/patterns`, `/console/proposals` |
-| Privacy, Parameters, Data, Advisor, Ops | `/console/privacy`, `/console/settings`, `/console/data`, `/console/advisor`, `/console/ops` |
-| Help | `/console/help` |
+| Sidebar group | Routes |
+|---------------|--------|
+| Today | `/console/today`, `/console/quality`, `/console/routing` |
+| Library | `/console/templates`, `/console/candidates`, `/console/sources`, `/console/facts` |
+| Work | `/console/improver`, `/console/patterns`, `/console/proposals`, `/console/control` |
+| System | `/console/settings`, `/console/help`, `/console/data`, `/console/advisor`, `/console/ops`, `/console/setup` (+ gated Experiments/Feedback) |
 
-Experiments and Feedback appear in the nav only when their flags are on. Setup stays in the primary nav until the first-run checklist is complete. Data, Advisor, and Ops are under the Advanced menu in the live chrome.
+`/console` (Overview), `/console/usage`, and `/console/privacy` are not listed in the sidebar; routes and bookmarks still work.
 
 Templates support `visibility=archived` (excluded from improver retrieval) and toxic quarantine (`toxic=1` / `archive-toxic`). Data manager adds search + safe mutators (cache clear, usage scrub). Parameters exposes Fast/cheap vs Quality presets, preferred-template chips, and a pending-proposals embed.
 
@@ -340,7 +338,7 @@ Edit-distance Feedback requires the **dual gate** (console `edit_feedback` + hoo
 
 - MCP server (stdio and HTTP `/mcp`) — 17 tools including improver, library, facts, usage, pattern and analytics tools
 - OpenAI-compatible gateway on HTTP transport — all four routes above; virtual models `route-code`, `route-search`, `route-reason`, `route-other`
-- Admin console on HTTP (third face) — Operator Hub + Optimize wizard, templates, facts, analytics, proposals, Parameters, ops
+- Admin console on HTTP (third face) — grouped left sidebar, Operator Hub + Optimize wizard, templates, facts, analytics, proposals, Parameters, ops
 - Bearer auth on `/mcp`, `/v1/*`, `/console/*`, and `/usage` when `YLANG_AUTH_TOKEN` is set; `/health` exempt
 - Activity-based model routing, fallback chain, provider cooldown, usage-based preference boost
 - **Separate budget controls** — `YLANG_DAILY_BUDGET_USD` is a retrospective routing filter; canonical SQLite reservations supply atomic native paid admission. Expiring full-context tariff bounds and unresolved holds are documented in [Bounded providers](bounded-providers.md).
@@ -352,11 +350,8 @@ Edit-distance Feedback requires the **dual gate** (console `edit_feedback` + hoo
 
 ### Planned
 
-### Planned
-
 - **Auto-evaluation loop** — experiments and optimization suggestions are surfaced propose-only; no automatic closure (routing/template updates from outcomes without manual review)
 - **Pattern-learning maturity** — detection and manual apply exist; fuller automation not yet shipped
-- **Grouped/gated console nav** — intended IA above; live build may still list all links flat
 - **Email digest** — desktop notify is local-only
 
 Not in scope: hosted team features, prompt marketplace, auto-promotion of internet prompts.

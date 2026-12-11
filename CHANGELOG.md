@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Console sidebar** — left-grouped nav (Today, Library, Work, System), `docs/addons.md` for Cursor/Claude/Codex/Grok client packages; portal docs updated for the new IA (regenerate console screenshots after `systemctl restart ylang`).
 - **Bulk-public retrieval gate** — unused `prompts-chat` / `fabric-patterns` / `github-awesome-copilot` templates stay out of default improver injection until they have usage; linked skills and search are unchanged; qualification is documented as on-prem (`scripts/onprem_ci.py`) rather than GitHub Actions.
 - **Public catalog bulk promote** — `ylang prompts candidates promote-bulk` is an explicit low-risk command for Tier A sources; high-risk stays quarantined; refresh still does not auto-promote.
 - **Claude Code plugin** — `deploy/claude-plugin/` bundles HTTP MCP (`ylang` at `/mcp`) and `skills/ylang/SKILL.md`; document `claude plugin install` and `YLANG_AUTH_TOKEN` in `docs/external-clients.md`.

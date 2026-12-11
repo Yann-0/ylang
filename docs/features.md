@@ -75,20 +75,20 @@ Each package is an MCP connection plus a `skills/ylang/SKILL.md`. Tokens stay in
 
 On the Ylang host, `deploy/install-local-clients.sh` symlinks those plugins into the user home. It does not install the vendor CLIs.
 
-Guide: [external clients](external-clients.md).
+Guide: [external clients](external-clients.md) · one-page index: [addons](addons.md).
 
 ## Console map
 
-| Page | Path |
-|------|------|
-| Today, Quality, Routing, Control | `/console/today`, `/console/quality`, `/console/routing`, `/console/control` |
-| Overview, Usage, Improver | `/console`, `/console/usage`, `/console/improver` |
-| Templates, Candidates, Sources | `/console/templates`, `/console/candidates`, `/console/sources` |
-| Facts, Patterns, Proposals | `/console/facts`, `/console/patterns`, `/console/proposals` |
-| Privacy, Parameters, Data, Advisor, Ops | `/console/privacy`, `/console/settings`, `/console/data`, `/console/advisor`, `/console/ops` |
-| Help | `/console/help` |
+Sidebar groups match [portal.md](portal.md#navigation-map):
 
-Experiments and Feedback appear in the nav only when their flags are on. Setup stays in the primary nav until the first-run checklist is complete.
+| Group | Pages |
+|-------|-------|
+| Today | Today, Quality, Routing |
+| Library | Templates, Candidates, Sources, Facts |
+| Work | Improver, Patterns, Proposals, Control (**Operator Hub** title on `/console/control`) |
+| System | Parameters, Help, Data, Advisor, Ops, Setup |
+
+Experiments and Feedback appear under **System** only when their flags are on. Overview (`/console`), Usage, and Privacy remain reachable by deep link.
 
 Guide: [portal](portal.md).
 

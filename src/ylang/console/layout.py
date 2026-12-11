@@ -13,37 +13,33 @@ _CONSOLE_STYLES = """
   body { font-family: system-ui, sans-serif; margin: 0; background: #0f1419; color: #e7ecf3; }
   a { color: #60a5fa; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  header { background: #1a2332; border-bottom: 1px solid #2a3548; padding: 0.75rem 2rem; }
-  header nav { display: flex; gap: 0.85rem; flex-wrap: wrap; align-items: center; }
-  header nav a { color: #9aa7b8; font-size: 0.9rem; }
-  header nav a.active { color: #e7ecf3; font-weight: 600; }
-  header .brand { font-weight: 700; color: #e7ecf3; margin-right: 0.75rem; }
-  header .nav-group {
-    display: inline-flex; gap: 0.85rem; flex-wrap: wrap; align-items: center;
+  .console-shell {
+    display: flex; min-height: 100vh;
   }
-  header .nav-sep { color: #2a3548; user-select: none; }
-  header details.nav-advanced { position: relative; }
-  header details.nav-advanced > summary {
-    list-style: none; cursor: pointer; color: #9aa7b8; font-size: 0.9rem;
-    padding: 0.15rem 0.35rem;
+  .console-sidebar {
+    flex: 0 0 13.5rem; background: #121a26; border-right: 1px solid #2a3548;
+    display: flex; flex-direction: column; padding: 1rem 0;
   }
-  header details.nav-advanced > summary::-webkit-details-marker { display: none; }
-  header details.nav-advanced > summary::after { content: " ▾"; font-size: 0.75em; }
-  header details.nav-advanced[open] > summary { color: #e7ecf3; }
-  header details.nav-advanced .nav-advanced-menu {
-    position: absolute; top: 100%; left: 0; z-index: 20; min-width: 11rem;
-    margin-top: 0.35rem; padding: 0.4rem 0; background: #1a2332;
-    border: 1px solid #2a3548; border-radius: 0.35rem;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    display: flex; flex-direction: column; gap: 0;
+  .console-sidebar .brand {
+    font-weight: 700; color: #e7ecf3; font-size: 1.05rem;
+    padding: 0 1rem 1rem; border-bottom: 1px solid #2a3548; margin-bottom: 0.75rem;
   }
-  header details.nav-advanced .nav-advanced-menu a {
-    display: block; padding: 0.4rem 0.85rem; white-space: nowrap;
+  .console-sidebar nav { flex: 1; overflow-y: auto; padding: 0 0.5rem; }
+  .nav-section { margin-bottom: 1.1rem; }
+  .nav-section-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: #6b7a8d; padding: 0 0.5rem 0.35rem;
   }
-  header details.nav-advanced .nav-advanced-menu a:hover { background: #1f2a3d; text-decoration: none; }
-  header details.nav-advanced .nav-hint {
-    display: block; padding: 0.25rem 0.85rem 0.5rem; color: #6b7a8d; font-size: 0.75rem;
+  .console-sidebar nav a {
+    display: block; padding: 0.4rem 0.5rem; border-radius: 0.35rem;
+    color: #9aa7b8; font-size: 0.9rem; line-height: 1.35;
   }
+  .console-sidebar nav a:hover { background: #1a2332; color: #e7ecf3; text-decoration: none; }
+  .console-sidebar nav a.active { background: #1f2a3d; color: #e7ecf3; font-weight: 600; }
+  .sidebar-footer { padding: 0.75rem 1rem 0; border-top: 1px solid #2a3548; margin-top: 0.5rem; }
+  .sidebar-footer form { margin: 0; }
+  .sidebar-footer button { width: 100%; }
+  .console-main { flex: 1; min-width: 0; overflow-x: auto; }
   main { padding: 2rem; max-width: 72rem; }
   h1 { margin-bottom: 0.25rem; }
   .subtitle { color: #9aa7b8; margin-bottom: 1.5rem; }
@@ -128,36 +124,33 @@ _CONSOLE_STYLES = """
   .settings-section details[open] > summary::after { content: " ▴"; }
 """
 
-# (key, href, label) — used to build primary vs advanced nav
-_NAV_CORE = (
+# (key, href, label) — sidebar groups; routes without an entry stay deep-linkable.
+_NAV_TODAY = (
     ("today", "/console/today", "Today"),
     ("quality", "/console/quality", "Quality"),
     ("routing", "/console/routing", "Routing"),
-    ("control", "/console/control", "Control"),
-    ("overview", "/console", "Overview"),
-    ("usage", "/console/usage", "Usage"),
-    ("improver", "/console/improver", "Improver"),
 )
 _NAV_LIBRARY = (
     ("templates", "/console/templates", "Templates"),
     ("candidates", "/console/candidates", "Candidates"),
     ("sources", "/console/sources", "Sources"),
     ("facts", "/console/facts", "Facts"),
-    ("patterns", "/console/patterns", "Patterns"),
 )
-_NAV_OPTIMIZE = (
+_NAV_WORK = (
+    ("improver", "/console/improver", "Improver"),
+    ("patterns", "/console/patterns", "Patterns"),
     ("proposals", "/console/proposals", "Proposals"),
-    ("privacy", "/console/privacy", "Privacy"),
+    ("control", "/console/control", "Control"),
 )
 _NAV_GATED = (
     ("experiments", "/console/experiments", "Experiments"),
     ("feedback", "/console/feedback", "Feedback"),
 )
-_NAV_SYSTEM = (
+_NAV_SYSTEM_CORE = (
     ("settings", "/console/settings", "Parameters"),
     ("help", "/console/help", "Help"),
 )
-_NAV_ADVANCED_ALWAYS = (
+_NAV_SYSTEM_ADVANCED = (
     ("data", "/console/data", "Data"),
     ("advisor", "/console/advisor", "Advisor"),
     ("ops", "/console/ops", "Ops"),
@@ -230,9 +223,9 @@ _CONSOLE_LOADING_SCRIPT = """
 
 @dataclass(frozen=True)
 class ConsoleNavContext:
-    """Controls which nav items appear in primary vs Advanced.
+    """Controls which sidebar items appear for gated flags and setup state.
 
-    Routes still work when an item is hidden from primary nav (deep links OK).
+    Routes still work when an item is hidden from the sidebar (deep links OK).
     """
 
     experiments_enabled: bool = False
@@ -288,19 +281,12 @@ def _nav_anchor(
     return f'<a href="{href}" class="{css}">{escape(label)}{badge}</a>'
 
 
-def _split_nav_items(
+def _sidebar_nav_groups(
     context: ConsoleNavContext,
-) -> tuple[list[tuple[str, str, str]], list[tuple[str, str, str]]]:
-    """Build primary and advanced nav lists from feature flags / setup state."""
-    primary: list[tuple[str, str, str]] = [
-        *_NAV_CORE,
-        *_NAV_LIBRARY,
-        *_NAV_OPTIMIZE,
-    ]
-    advanced: list[tuple[str, str, str]] = list(_NAV_ADVANCED_ALWAYS)
+) -> list[tuple[str, list[tuple[str, str, str]]]]:
+    """Build grouped sidebar links from feature flags and setup state."""
+    system: list[tuple[str, str, str]] = list(_NAV_SYSTEM_CORE)
 
-    # Experiments / Feedback only appear in nav when their flags are on.
-    # Deep links still work; pages show enable-flag empty states when off.
     for key, href, label in _NAV_GATED:
         enabled = (
             context.experiments_enabled
@@ -308,15 +294,39 @@ def _split_nav_items(
             else context.edit_feedback_enabled
         )
         if enabled:
-            primary.append((key, href, label))
+            system.append((key, href, label))
 
-    if context.setup_complete:
-        advanced.append(_NAV_SETUP)
-    else:
-        primary.append(_NAV_SETUP)
+    system.extend(_NAV_SYSTEM_ADVANCED)
+    system.append(_NAV_SETUP)
 
-    primary.extend(_NAV_SYSTEM)
-    return primary, advanced
+    return [
+        ("Today", list(_NAV_TODAY)),
+        ("Library", list(_NAV_LIBRARY)),
+        ("Work", list(_NAV_WORK)),
+        ("System", system),
+    ]
+
+
+def _render_sidebar_nav(
+    groups: list[tuple[str, list[tuple[str, str, str]]]],
+    *,
+    active_nav: str,
+    alert_badge: str | None,
+) -> str:
+    """Render grouped sidebar navigation."""
+    sections: list[str] = []
+    for label, items in groups:
+        if not items:
+            continue
+        links = "".join(
+            _nav_anchor(key, href, item_label, active_nav=active_nav, alert_badge=alert_badge)
+            for key, href, item_label in items
+        )
+        sections.append(
+            f'<div class="nav-section"><div class="nav-section-label">{escape(label)}</div>'
+            f"{links}</div>"
+        )
+    return "".join(sections)
 
 
 def render_empty_state(
@@ -358,25 +368,10 @@ def render_console_page(
 ) -> str:
     """Wrap page content in the shared console layout."""
     context = get_console_nav_context()
-    primary, advanced = _split_nav_items(context)
-    primary_html = "".join(
-        _nav_anchor(key, href, label, active_nav=active_nav, alert_badge=alert_badge)
-        for key, href, label in primary
+    groups = _sidebar_nav_groups(context)
+    sidebar_nav_html = _render_sidebar_nav(
+        groups, active_nav=active_nav, alert_badge=alert_badge
     )
-    advanced_open = ' open' if any(key == active_nav for key, _, _ in advanced) else ""
-    advanced_links = "".join(
-        _nav_anchor(key, href, label, active_nav=active_nav, alert_badge=alert_badge)
-        for key, href, label in advanced
-    )
-    advanced_html = f"""
-    <span class="nav-sep" aria-hidden="true">|</span>
-    <details class="nav-advanced"{advanced_open}>
-      <summary>Advanced</summary>
-      <div class="nav-advanced-menu">
-        {advanced_links}
-      </div>
-    </details>
-"""
     subtitle_html = f'<p class="subtitle">{escape(subtitle)}</p>' if subtitle else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -392,21 +387,26 @@ def render_console_page(
 <div class="console-busy-overlay" aria-hidden="true" aria-live="polite">
   <div class="spinner" role="status" aria-label="Loading"></div>
 </div>
-<header>
+<div class="console-shell">
+<aside class="console-sidebar" aria-label="Console navigation">
+  <div class="brand">Ylang</div>
   <nav>
-    <span class="brand">Ylang</span>
-    <span class="nav-group">{primary_html}</span>
-    {advanced_html}
-    <form method="post" action="/console/logout" style="margin-left:auto">
+    {sidebar_nav_html}
+  </nav>
+  <div class="sidebar-footer">
+    <form method="post" action="/console/logout">
       <button type="submit" class="btn-secondary">Logout</button>
     </form>
-  </nav>
-</header>
+  </div>
+</aside>
+<div class="console-main">
 <main>
   <h1>{escape(title)}</h1>
   {subtitle_html}
   {body_html}
 </main>
+</div>
+</div>
 {_CONSOLE_LOADING_SCRIPT}
 </body>
 </html>"""

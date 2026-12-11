@@ -18,6 +18,7 @@ Ylang is a **local-first personal AI efficiency layer**: an [MCP](https://modelc
 | [CLI](cli.md) | `ylang` subcommands: usage, patterns, prompts, backup, export, import, doctor, purge-traces, init |
 | [Prompt intelligence](prompt-intelligence.md) | Allowlisted sources, candidates, promotion, trust boundary |
 | [Evaluation methodology](evaluation-methodology.md) | Inspect vs execute; versioned attribution |
+| [Client add-ons](addons.md) | Cursor, Claude Code, Codex, Grok — packages and `install-local-clients.sh` |
 | [Cursor integration](cursor-integration.md) | Hooks, rules, auto prompt improvement, per-message `ylang-off` bypass |
 | [External clients](external-clients.md) | Claude Code, Codex CLI, Grok CLI/bot — MCP HTTP wiring |
 | [Console](console.md) | Short alias → [Portal](portal.md) |

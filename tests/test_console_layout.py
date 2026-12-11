@@ -13,31 +13,35 @@ from ylang.console.pages_full import render_feedback_page
 from ylang.console.template_list import TemplateListFilters, TemplateListPage
 
 
-def test_primary_nav_includes_control() -> None:
+def _sidebar_nav(html: str) -> str:
+    start = html.index('class="console-sidebar"')
+    end = html.index("</aside>", start)
+    return html[start:end]
+
+
+def test_sidebar_includes_control_in_work_section() -> None:
     with console_nav_scope(ConsoleNavContext()):
         html = render_console_page(title="Overview", body_html="<p>x</p>")
-    primary_chunk = html.split('class="nav-advanced"', 1)[0]
-    assert "Control" in primary_chunk
-    assert 'href="/console/control"' in primary_chunk
+    nav = _sidebar_nav(html)
+    assert "Work" in nav
+    assert "Control" in nav
+    assert 'href="/console/control"' in nav
 
 
-def test_primary_nav_hides_gated_flags_by_default() -> None:
+def test_sidebar_hides_gated_flags_by_default() -> None:
     with console_nav_scope(ConsoleNavContext()):
         html = render_console_page(title="Overview", body_html="<p>x</p>")
-    # Gated items are absent from nav entirely when flags are off (deep links OK)
-    assert 'class="nav-advanced"' in html
-    assert 'href="/console/experiments"' not in html
-    assert 'href="/console/feedback"' not in html
-    assert 'href="/console/control"' in html
-    primary_chunk = html.split('class="nav-advanced"', 1)[0]
-    assert "Experiments" not in primary_chunk
-    assert "Feedback" not in primary_chunk
-    assert "Control" in primary_chunk
-    assert "Overview" in primary_chunk
-    assert "Parameters" in primary_chunk
+    nav = _sidebar_nav(html)
+    assert 'href="/console/experiments"' not in nav
+    assert 'href="/console/feedback"' not in nav
+    assert "Experiments" not in nav
+    assert "Feedback" not in nav
+    assert "Control" in nav
+    assert "Parameters" in nav
+    assert "Today" in nav
 
 
-def test_primary_nav_shows_experiments_and_feedback_when_enabled() -> None:
+def test_sidebar_shows_experiments_and_feedback_when_enabled() -> None:
     ctx = ConsoleNavContext(
         experiments_enabled=True,
         edit_feedback_enabled=True,
@@ -45,30 +49,28 @@ def test_primary_nav_shows_experiments_and_feedback_when_enabled() -> None:
     )
     with console_nav_scope(ctx):
         html = render_console_page(title="Overview", body_html="<p>x</p>")
-    primary_chunk = html.split('class="nav-advanced"', 1)[0]
-    assert "Experiments" in primary_chunk
-    assert "Feedback" in primary_chunk
-    # Setup moves to Advanced when complete
-    assert "Setup" not in primary_chunk
-    advanced_chunk = html.split('class="nav-advanced"', 1)[1]
-    assert "Setup" in advanced_chunk
+    nav = _sidebar_nav(html)
+    assert "Experiments" in nav
+    assert "Feedback" in nav
+    assert "Setup" in nav
 
 
-def test_setup_stays_primary_when_incomplete() -> None:
+def test_setup_listed_in_system_sidebar() -> None:
     with console_nav_scope(ConsoleNavContext(setup_complete=False)):
         html = render_console_page(title="Overview", body_html="<p>x</p>")
-    primary_chunk = html.split('class="nav-advanced"', 1)[0]
-    assert "Setup" in primary_chunk
+    nav = _sidebar_nav(html)
+    assert "System" in nav
+    assert "Setup" in nav
 
 
-def test_advanced_opens_when_active_nav_is_nested() -> None:
+def test_sidebar_marks_active_nav_link() -> None:
     with console_nav_scope(ConsoleNavContext()):
         html = render_console_page(
             title="Data",
             body_html="<p>x</p>",
             active_nav="data",
         )
-    assert 'class="nav-advanced" open' in html or 'class="nav-advanced"open' in html
+    assert '<a href="/console/data" class="active">' in html
 
 
 def test_render_empty_state_includes_cta() -> None:
@@ -88,7 +90,7 @@ def test_experiments_empty_state_when_disabled() -> None:
     with console_nav_scope(ConsoleNavContext()):
         html = render_experiments_page([], [], experiments_enabled=False)
     assert "Experiments are off" in html
-    assert "Enable in Settings" in html
+    assert "Open Parameters" in html
     assert 'href="/console/settings"' in html
 
 
@@ -103,7 +105,7 @@ def test_feedback_empty_state_when_disabled() -> None:
     with console_nav_scope(ConsoleNavContext()):
         html = render_feedback_page([], edit_feedback_enabled=False)
     assert "Edit feedback is off" in html
-    assert "Enable in Settings" in html
+    assert "Open Parameters" in html
     assert "YLANG_CAPTURE_EDIT_FEEDBACK=1" in html
     assert "edit_feedback" in html
 
@@ -127,9 +129,9 @@ def test_templates_empty_state_when_library_empty() -> None:
     assert "empty-state" in html
     assert 'href="#template-create"' in html
     assert 'id="template-create" open' in html or 'id="template-create"open' in html
-    assert "Advanced" in html
-    primary_chunk = html.split('class="nav-advanced"', 1)[0]
-    assert "Templates" in primary_chunk
+    nav = _sidebar_nav(html)
+    assert "Library" in nav
+    assert "Templates" in nav
 
 
 def test_templates_empty_state_when_filters_match_nothing() -> None:
@@ -148,3 +150,11 @@ def test_console_page_includes_loading_overlay() -> None:
     assert "console-busy-overlay" in html
     assert "ylangLoadingDone" in html
     assert "console-busy" in html
+
+
+def test_console_page_uses_sidebar_shell() -> None:
+    html = render_console_page(title="Overview", body_html="<p>x</p>")
+    assert "console-shell" in html
+    assert "console-sidebar" in html
+    assert "console-main" in html
+    assert 'class="nav-section-label"' in html

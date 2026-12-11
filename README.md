@@ -68,6 +68,7 @@ retirement and local scheduler activation require separate approval. See
 | [CLI](docs/cli.md) | `ylang` subcommands: usage, patterns, prompts, backup, doctor, … |
 | [Prompt intelligence](docs/prompt-intelligence.md) | Discover → candidate → promote → measure |
 | [Evaluation methodology](docs/evaluation-methodology.md) | Inspect vs execute; versioned attribution |
+| [Client add-ons](docs/addons.md) | Cursor, Claude Code, Codex, Grok — one-page index |
 | [Cursor integration](docs/cursor-integration.md) | Hooks, auto prompt improvement |
 | [External clients](docs/external-clients.md) | Claude Code, Codex CLI, Grok — MCP outside Cursor |
 | [Gateway](docs/gateway.md) | OpenAI HTTP face: `/v1/chat/completions`, `/v1/models`, `/usage`, `/health`; virtual `route-*` models |

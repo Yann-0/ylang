@@ -573,10 +573,10 @@ def test_console_data_search_and_mutators(console_client: TestClient, ylang_deps
 def test_console_nav_gates_experiments_and_feedback(console_client: TestClient) -> None:
     overview = console_client.get("/console", headers=_AUTH_HEADERS)
     assert overview.status_code == 200
-    assert "Advanced" in overview.text
-    primary = overview.text.split('class="nav-advanced"', 1)[0]
-    assert "Experiments" not in primary
-    assert "Feedback" not in primary
+    assert "console-sidebar" in overview.text
+    sidebar = overview.text.split('class="console-sidebar"', 1)[1].split("</aside>", 1)[0]
+    assert "Experiments" not in sidebar
+    assert "Feedback" not in sidebar
     # Deep links still work
     experiments = console_client.get("/console/experiments", headers=_AUTH_HEADERS)
     assert experiments.status_code == 200
@@ -591,9 +591,9 @@ def test_console_nav_gates_experiments_and_feedback(console_client: TestClient) 
         data={"experiments": "on", "edit_feedback": "on"},
     )
     enabled = console_client.get("/console", headers=_AUTH_HEADERS)
-    primary_on = enabled.text.split('class="nav-advanced"', 1)[0]
-    assert "Experiments" in primary_on
-    assert "Feedback" in primary_on
+    sidebar_on = enabled.text.split('class="console-sidebar"', 1)[1].split("</aside>", 1)[0]
+    assert "Experiments" in sidebar_on
+    assert "Feedback" in sidebar_on
 
 
 def test_console_static_chart(console_client: TestClient) -> None:
