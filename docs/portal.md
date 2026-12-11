@@ -12,9 +12,10 @@ Published screenshots below were captured from a live instance on this host
 (`scripts/capture-console-screenshots.py`). PNGs live in
 [`docs/images/console/`](images/console/) and ship with GitHub Pages.
 
-Regenerate:
+Regenerate after deploying console chrome changes (restart the service first so PNGs show the sidebar):
 
 ```bash
+sudo systemctl restart ylang
 export YLANG_AUTH_TOKEN=…   # or let the script read /srv/ylang/ylang.env
 python scripts/capture-console-screenshots.py
 ```
